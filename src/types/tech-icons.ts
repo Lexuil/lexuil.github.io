@@ -1,4 +1,10 @@
-export const techIcons: Record<string, { icon: string; color: `#${string}` }> = {
+/**
+ * Monochrome brand marks (white/black logos) use the theme foreground so they
+ * stay visible in both light and dark mode.
+ */
+const MONO = 'var(--foreground)'
+
+export const techIcons: Record<string, { icon: string; color: `#${string}` | typeof MONO }> = {
   // Languages
   TypeScript: { icon: 'simple-icons:typescript', color: '#3178C6' },
   JavaScript: { icon: 'simple-icons:javascript', color: '#F7DF1E' },
@@ -13,14 +19,14 @@ export const techIcons: Record<string, { icon: string; color: `#${string}` }> = 
   React: { icon: 'simple-icons:react', color: '#61DAFB' },
   Nuxt: { icon: 'simple-icons:nuxtdotjs', color: '#00DC82' },
   'Nest.js': { icon: 'simple-icons:nestjs', color: '#E0234E' },
-  'Next.js': { icon: 'simple-icons:nextdotjs', color: '#FFFFFF' },
+  'Next.js': { icon: 'simple-icons:nextdotjs', color: MONO },
   'Node.js': { icon: 'simple-icons:nodedotjs', color: '#339933' },
   'Vue.js': { icon: 'simple-icons:vuedotjs', color: '#4FC08D' },
-  Express: { icon: 'simple-icons:express', color: '#FFFFFF' },
+  Express: { icon: 'simple-icons:express', color: MONO },
   'Tailwind CSS': { icon: 'simple-icons:tailwindcss', color: '#06B6D4' },
   'D3.js': { icon: 'simple-icons:d3dotjs', color: '#F9A03C' },
   Storybook: { icon: 'simple-icons:storybook', color: '#FF4785' },
-  'Radix UI': { icon: 'simple-icons:radixui', color: '#161618' },
+  'Radix UI': { icon: 'simple-icons:radixui', color: MONO },
   Laravel: { icon: 'simple-icons:laravel', color: '#FF2D20' },
 
   // Tools & Platforms
@@ -30,14 +36,14 @@ export const techIcons: Record<string, { icon: string; color: `#${string}` }> = 
   'IBM Cloud': { icon: 'simple-icons:ibm', color: '#054ADA' },
   Cloudflare: { icon: 'simple-icons:cloudflare', color: '#F38020' },
   AWS: { icon: 'simple-icons:amazonaws', color: '#FF9900' },
-  Vercel: { icon: 'simple-icons:vercel', color: '#FFFFFF' },
+  Vercel: { icon: 'simple-icons:vercel', color: MONO },
   Figma: { icon: 'simple-icons:figma', color: '#F24E1E' },
   Webpack: { icon: 'simple-icons:webpack', color: '#8DD6F9' },
-  WebSocket: { icon: 'simple-icons:socketdotio', color: '#010101' },
+  WebSocket: { icon: 'simple-icons:socketdotio', color: MONO },
   Turborepo: { icon: 'simple-icons:turborepo', color: '#FF0000' },
   Terraform: { icon: 'simple-icons:terraform', color: '#623CE4' },
   SST: { icon: 'simple-icons:sst', color: '#E27152' },
-  Tanstack: { icon: 'simple-icons:tanstack', color: '#FFFFFF' },
+  Tanstack: { icon: 'simple-icons:tanstack', color: MONO },
   Eslint: { icon: 'simple-icons:eslint', color: '#4B32C3' },
   Prettier: { icon: 'simple-icons:prettier', color: '#F7B93E' },
   Oxc: { icon: 'simple-icons:oxc', color: '#00F7F1' },
@@ -58,10 +64,10 @@ export const techIcons: Record<string, { icon: string; color: `#${string}` }> = 
 
   // Other
   Strapi: { icon: 'simple-icons:strapi', color: '#4945FF' },
-  Twenty: { icon: 'simple-icons:twenty', color: '#FFFFFF' },
+  Twenty: { icon: 'simple-icons:twenty', color: MONO },
   Wordpress: { icon: 'simple-icons:wordpress', color: '#21759B' },
   Woocommerce: { icon: 'simple-icons:woocommerce', color: '#96588A' },
   Shopify: { icon: 'simple-icons:shopify', color: '#96BF48' },
   WhatsApp: { icon: 'simple-icons:whatsapp', color: '#25D366' },
-  Resend: { icon: 'simple-icons:resend', color: '#FFFFFF' }
+  Resend: { icon: 'simple-icons:resend', color: MONO }
 }

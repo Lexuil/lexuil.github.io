@@ -13,12 +13,18 @@
     blinkWindow: number
     blinkDepth: number
     layer: number
-    r: number
-    g: number
-    b: number
+    /** rgb() channels for dark and light themes, ready to interpolate into rgba() */
+    rgbDark: string
+    rgbLight: string
   }
 
   const lerp = (from: number, to: number, t: number) => from + (to - from) * t
+
+  // On a light sky the same hues are deepened so stars still read as color, not glare.
+  const LIGHT_TONE = 0.6
+  const LIGHT_OPACITY = 0.8
+
+  const isDarkTheme = () => document.documentElement.classList.contains('dark')
 
   const initStarField = () => {
     const canvas = document.querySelector<HTMLCanvasElement>('[data-star-field]')
@@ -30,6 +36,7 @@
     let stars: Star[] = []
     let time = 0
     let scrollY = window.scrollY
+    let dark = isDarkTheme()
 
     const resizeCanvas = () => {
       canvas.width = window.innerWidth * 2
@@ -81,9 +88,8 @@
           blinkWindow: Math.random() * 0.08 + 0.06,
           blinkDepth: Math.random() * 0.45 + 0.45,
           layer,
-          r,
-          g,
-          b
+          rgbDark: `${r}, ${g}, ${b}`,
+          rgbLight: [r, g, b].map((c) => Math.round(c * LIGHT_TONE)).join(', ')
         })
       }
     }
@@ -118,17 +124,18 @@
 
         const shimmer =
           0.96 + (Math.sin(time * star.twinkleSpeed * 0.25 + star.x * 0.02) + 1) * 0.5 * 0.04
-        const currentOpacity = star.opacity * visibility * shimmer
+        const currentOpacity = star.opacity * visibility * shimmer * (dark ? 1 : LIGHT_OPACITY)
+        const fill = `rgba(${dark ? star.rgbDark : star.rgbLight}, ${currentOpacity})`
 
         ctx.beginPath()
         ctx.arc(drawX, drawY, star.size, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(${star.r}, ${star.g}, ${star.b}, ${currentOpacity})`
+        ctx.fillStyle = fill
         ctx.fill()
 
         if (drawX < canvas.width / 2) {
           ctx.beginPath()
           ctx.arc(drawX + canvas.width, drawY, star.size, 0, Math.PI * 2)
-          ctx.fillStyle = `rgba(${star.r}, ${star.g}, ${star.b}, ${currentOpacity})`
+          ctx.fillStyle = fill
           ctx.fill()
         }
       }
@@ -137,6 +144,14 @@
     const handleScroll = () => {
       scrollY = window.scrollY
     }
+
+    const themeObserver = new MutationObserver(() => {
+      dark = isDarkTheme()
+    })
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class']
+    })
 
     resizeCanvas()
     window.addEventListener('resize', resizeCanvas)
@@ -154,6 +169,7 @@
       window.removeEventListener('resize', resizeCanvas)
       window.removeEventListener('scroll', handleScroll)
       controls.stop()
+      themeObserver.disconnect()
     }
 
     window.addEventListener('pagehide', cleanup, { once: true })

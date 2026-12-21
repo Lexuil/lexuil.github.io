@@ -70,6 +70,7 @@ export const techIcons: Record<string, { icon: string; color: `#${string}` | typ
   PostgreSQL: { icon: 'simple-icons:postgresql', color: '#4169E1' },
   SQLite: { icon: 'simple-icons:sqlite', color: '#003B57' },
   MySql: { icon: 'simple-icons:mysql', color: '#4479A1' },
+  MariaDB: { icon: 'simple-icons:mariadb', color: '#C0765A' },
   MongoDB: { icon: 'simple-icons:mongodb', color: '#47A248' },
   Redis: { icon: 'simple-icons:redis', color: '#DC382D' },
   Supabase: { icon: 'simple-icons:supabase', color: '#3FCF8E' },
@@ -89,5 +90,6 @@ export const techIcons: Record<string, { icon: string; color: `#${string}` | typ
   Shopify: { icon: 'simple-icons:shopify', color: '#96BF48' },
   WhatsApp: { icon: 'simple-icons:whatsapp', color: '#25D366' },
   Moodle: { icon: 'simple-icons:moodle', color: '#F98012' },
+  'Raspberry Pi': { icon: 'simple-icons:raspberrypi', color: '#A22846' },
   Resend: { icon: 'simple-icons:resend', color: MONO }
 }

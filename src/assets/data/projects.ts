@@ -5,8 +5,12 @@ import biosuministrosMobile from '@/assets/images/projects/biosuministros-mobile
 import dotEditor from '@/assets/images/projects/dot-editor.webp'
 import dotEditorLight from '@/assets/images/projects/dot-editor-light.webp'
 import dotEditorMobile from '@/assets/images/projects/dot-editor-mobile.webp'
-import ecci from '@/assets/images/projects/ecci.webp'
-import ecciMobile from '@/assets/images/projects/ecci-mobile.webp'
+import chatbotEcci from '@/assets/images/projects/chatbot-ecci.webp'
+import chatbotEcciLight from '@/assets/images/projects/chatbot-ecci-light.webp'
+import chatbotEcciMobile from '@/assets/images/projects/chatbot-ecci-mobile.webp'
+import ledPanels from '@/assets/images/projects/led-panels.webp'
+import ledPanelsLight from '@/assets/images/projects/led-panels-light.webp'
+import ledPanelsMobile from '@/assets/images/projects/led-panels-mobile.webp'
 import mangalianza from '@/assets/images/projects/mangalianza.webp'
 import mangalianzaLight from '@/assets/images/projects/mangalianza-light.webp'
 import mangalianzaMobile from '@/assets/images/projects/mangalianza-mobile.webp'
@@ -16,6 +20,11 @@ import mangalineShop from '@/assets/images/projects/mangaline-shop.webp'
 import mangalineShopMobile from '@/assets/images/projects/mangaline-shop-mobile.webp'
 import onu from '@/assets/images/projects/onu.webp'
 import onuMobile from '@/assets/images/projects/onu-mobile.webp'
+import satEcci from '@/assets/images/projects/sat-ecci.webp'
+import satEcciMobile from '@/assets/images/projects/sat-ecci-mobile.webp'
+import transcriptor from '@/assets/images/projects/transcriptor.webp'
+import transcriptorLight from '@/assets/images/projects/transcriptor-light.webp'
+import transcriptorMobile from '@/assets/images/projects/transcriptor-mobile.webp'
 import wsCloudApi from '@/assets/images/projects/ws-cloud-api.webp'
 import wsCloudApiLight from '@/assets/images/projects/ws-cloud-api-light.webp'
 import wsCloudApiMobile from '@/assets/images/projects/ws-cloud-api-mobile.webp'
@@ -87,7 +96,11 @@ export const projects: Project[] = [
     links: {
       whatsapp: 'https://wa.me/573162862300'
     },
-    screenshot: { desktop: ecci, mobile: ecciMobile },
+    screenshot: {
+      desktop: chatbotEcci,
+      desktopLight: chatbotEcciLight,
+      mobile: chatbotEcciMobile
+    },
     locales: {
       es: {
         title: 'Chatbot Universidad ECCI',
@@ -148,6 +161,7 @@ export const projects: Project[] = [
       'WhatsApp'
     ],
     links: {},
+    screenshot: { desktop: satEcci, mobile: satEcciMobile },
     locales: {
       es: {
         title: 'SAT-ECCI',
@@ -207,6 +221,11 @@ export const projects: Project[] = [
     links: {
       code: 'https://github.com/Lexuil/transcriptor'
     },
+    screenshot: {
+      desktop: transcriptor,
+      desktopLight: transcriptorLight,
+      mobile: transcriptorMobile
+    },
     locales: {
       es: {
         title: 'Transcriptor',
@@ -225,7 +244,7 @@ export const projects: Project[] = [
   {
     slug: 'led-panels',
     category: 'personal',
-    status: 'in-development',
+    status: 'live',
     period: '2026',
     technologies: [
       'TypeScript',
@@ -238,7 +257,11 @@ export const projects: Project[] = [
       'PlatformIO',
       'PWA'
     ],
-    links: {},
+    links: {
+      live: 'https://ledpanel.ichi.house',
+      docs: 'https://ledpanel.ichi.house/help'
+    },
+    screenshot: { desktop: ledPanels, desktopLight: ledPanelsLight, mobile: ledPanelsMobile },
     locales: {
       es: {
         title: 'LED Panels',
@@ -377,6 +400,28 @@ export const projects: Project[] = [
         role: 'Frontend Developer',
         description:
           'Launch page for the publisher presenting its first official licenses, with custom animations and a polished mobile experience.'
+      }
+    }
+  },
+  {
+    slug: 'tecnokids',
+    category: 'client',
+    status: 'offline',
+    period: '2022',
+    technologies: ['PHP', 'Moodle', 'MariaDB', 'Next.js', 'React', 'Raspberry Pi'],
+    links: {},
+    locales: {
+      es: {
+        title: 'Tecnokids',
+        role: 'Desarrollador Backend',
+        description:
+          'Plataforma de cursos de electrónica y programación para niños, construida sobre Moodle y con servidores sin conexión en Raspberry Pi para escuelas sin internet. Desarrollé en PHP los reportes de notas, progreso y reacciones a los videos, la validación de proyectos y la medición del tiempo en cada actividad.'
+      },
+      en: {
+        title: 'Tecnokids',
+        role: 'Backend Developer',
+        description:
+          'Electronics and programming course platform for kids, built on Moodle with offline Raspberry Pi servers for schools without internet. I built in PHP the reports for grades, progress and video reactions, project validation and time tracking for each activity.'
       }
     }
   }

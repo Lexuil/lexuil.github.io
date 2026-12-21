@@ -7,6 +7,8 @@ import Navigation from '@components/navigation.astro'
 import ThemeScript from '@components/theme-script.astro'
 import type { Locales } from '@/types/locales'
 import { seoTexts } from '@/i18/seo'
+import { profile } from '@/assets/data/profile'
+import { alternatePath, locales } from '@/lib/i18n'
 
 interface Props {
   /** Page title; defaults to the site title */
@@ -27,7 +29,38 @@ const {
   isHome = false
 } = Astro.props
 const seo = { title, description }
-const imageUrl = image ? new URL(image, Astro.site ?? Astro.url).href : undefined
+const site = Astro.site ?? Astro.url
+const imageUrl = new URL(image ?? '/og.png', site).href
+const canonical = new URL(Astro.url.pathname, site).href
+const alternates = locales.map((alt) => ({
+  locale: alt,
+  href: new URL(alternatePath(Astro.url.pathname, alt), site).href
+}))
+const ogLocales: Record<Locales, string> = { en: 'en_US', es: 'es_CO' }
+
+// Structured data so search engines know who the site is about
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.locales[locale].title,
+  description: profile.locales[locale].bio,
+  email: `mailto:${profile.email}`,
+  url: new URL(alternatePath('/', locale), site).href,
+  image: new URL('/og.png', site).href,
+  address: { '@type': 'PostalAddress', addressLocality: 'Bogotá', addressCountry: 'CO' },
+  sameAs: [profile.social.github, profile.social.linkedin],
+  knowsAbout: [
+    'TypeScript',
+    'AWS',
+    'Node.js',
+    'React',
+    'Vue.js',
+    'Laravel',
+    'WhatsApp Cloud API',
+    'LLM'
+  ]
+}
 ---
 
 <html lang={locale}>
@@ -38,12 +71,28 @@ const imageUrl = image ? new URL(image, Astro.site ?? Astro.url).href : undefine
     <meta name="generator" content={Astro.generator} />
     <title>{seo.title}</title>
     <meta name="description" content={seo.description} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((alt) => (
+      <link rel="alternate" hreflang={alt.locale} href={alt.href} />
+    ))}
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={alternates.find((alt) => alt.locale === 'en')?.href}
+    />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content={isHome ? 'profile' : 'article'} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocales[locale]} />
     <meta property="og:title" content={seo.title} />
     <meta property="og:description" content={seo.description} />
     <meta name="twitter:title" content={seo.title} />
     <meta name="twitter:description" content={seo.description} />
-    {imageUrl && <meta property="og:image" content={imageUrl} />}
-    {imageUrl && <meta name="twitter:card" content="summary_large_image" />}
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={imageUrl} />
+    {isHome && <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />}
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f8f9fc" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#05070b" media="(prefers-color-scheme: dark)" />

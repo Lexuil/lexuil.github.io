@@ -1,4 +1,5 @@
-import type { Project } from '@/types/project'
+import type { ImageMetadata } from 'astro'
+import type { GalleryItem, Project } from '@/types/project'
 
 import biosuministros from '@/assets/images/projects/biosuministros.webp'
 import biosuministrosMobile from '@/assets/images/projects/biosuministros-mobile.webp'
@@ -29,6 +30,25 @@ import wsCloudApi from '@/assets/images/projects/ws-cloud-api.webp'
 import wsCloudApiLight from '@/assets/images/projects/ws-cloud-api-light.webp'
 import wsCloudApiMobile from '@/assets/images/projects/ws-cloud-api-mobile.webp'
 
+const galleryImages = import.meta.glob<ImageMetadata>('/src/assets/images/projects/*/*.webp', {
+  eager: true,
+  import: 'default'
+})
+
+/** Gallery image by '<slug>/<name>'. Fails the build if the file is missing. */
+const img = (path: string): ImageMetadata => {
+  const image = galleryImages[`/src/assets/images/projects/${path}.webp`]
+  if (!image) throw new Error(`Missing project gallery image: ${path}`)
+  return image
+}
+
+/** Gallery item; `light` adds the '<name>-light' variant */
+const shot = (path: string, es: string, en: string, light = false): GalleryItem => ({
+  image: img(path),
+  imageLight: light ? img(`${path}-light`) : undefined,
+  caption: { es, en }
+})
+
 /**
  * Order matters: featured projects are shown first, in this order, as large cards.
  * The rest are shown in the grid in this order.
@@ -57,6 +77,32 @@ export const projects: Project[] = [
       live: 'https://mangalianza.com'
     },
     screenshot: { desktop: mangalianza, desktopLight: mangalianzaLight, mobile: mangalianzaMobile },
+    gallery: [
+      shot(
+        'mangalianza/catalog',
+        'Catálogo con filtros por disponibilidad, formato y demografía',
+        'Catalog with filters by availability, format and demographic',
+        true
+      ),
+      shot(
+        'mangalianza/edition',
+        'Página de un tomo con precio, disponibilidad y pago a cuotas',
+        'Volume page with price, availability and installment payments',
+        true
+      ),
+      shot(
+        'mangalianza/author',
+        'Página de autor con todas sus obras',
+        'Author page with all their works',
+        true
+      ),
+      shot(
+        'mangalianza/franchises',
+        'Franquicias: la serie principal con secuelas y spin-offs',
+        'Franchises: the main series with sequels and spin-offs',
+        true
+      )
+    ],
     locales: {
       es: {
         title: 'Mangalianza',
@@ -101,6 +147,13 @@ export const projects: Project[] = [
       desktopLight: chatbotEcciLight,
       mobile: chatbotEcciMobile
     },
+    gallery: [
+      shot(
+        'chatbot-ecci/2023',
+        'Primera generación de la plataforma (2023)',
+        'First generation of the platform (2023)'
+      )
+    ],
     locales: {
       es: {
         title: 'Chatbot Universidad ECCI',
@@ -129,6 +182,27 @@ export const projects: Project[] = [
       npm: 'https://www.npmjs.com/package/ws-cloud-api'
     },
     screenshot: { desktop: wsCloudApi, desktopLight: wsCloudApiLight, mobile: wsCloudApiMobile },
+    gallery: [
+      shot('ws-cloud-api/getting-started', 'Guía de inicio', 'Getting started guide', true),
+      shot(
+        'ws-cloud-api/messages',
+        'Documentación de mensajes con vista previa',
+        'Messages docs with a preview',
+        true
+      ),
+      shot(
+        'ws-cloud-api/errors',
+        'Errores tipados con código y categoría',
+        'Typed errors with code and category',
+        true
+      ),
+      shot(
+        'ws-cloud-api/agents',
+        'Skill para agentes de IA incluida en el paquete',
+        'AI agent skill shipped with the package',
+        true
+      )
+    ],
     locales: {
       es: {
         title: 'Ws Cloud API',
@@ -197,6 +271,13 @@ export const projects: Project[] = [
       whatsapp: 'https://wa.me/573016697206'
     },
     screenshot: { desktop: onu, mobile: onuMobile },
+    gallery: [
+      shot(
+        'chatbot-onu-mujeres/platform',
+        'Acceso a la plataforma de estadísticas',
+        'Sign-in to the statistics platform'
+      )
+    ],
     locales: {
       es: {
         title: 'Chatbot Presupuestos para la Igualdad',
@@ -226,6 +307,13 @@ export const projects: Project[] = [
       desktopLight: transcriptorLight,
       mobile: transcriptorMobile
     },
+    gallery: [
+      shot(
+        'transcriptor/help',
+        'Ayuda paso a paso dentro de la aplicación',
+        'Step-by-step help inside the app'
+      )
+    ],
     locales: {
       es: {
         title: 'Transcriptor',
@@ -262,6 +350,21 @@ export const projects: Project[] = [
       docs: 'https://ledpanel.ichi.house/help'
     },
     screenshot: { desktop: ledPanels, desktopLight: ledPanelsLight, mobile: ledPanelsMobile },
+    gallery: [
+      shot(
+        'led-panels/states',
+        'Lo que muestra la matriz, dibujado como en los LEDs',
+        'What the matrix shows, drawn as on the LEDs',
+        true
+      ),
+      shot('led-panels/editor', 'Herramientas del editor', 'Editor tools', true),
+      shot(
+        'led-panels/animations',
+        'Animaciones cuadro a cuadro',
+        'Frame-by-frame animations',
+        true
+      )
+    ],
     locales: {
       es: {
         title: 'LED Panels',
@@ -293,6 +396,18 @@ export const projects: Project[] = [
       'Turborepo'
     ],
     links: {},
+    screenshot: { desktop: img('medical-qr/resident'), mobile: img('medical-qr/mobile-resident') },
+    gallery: [
+      shot('medical-qr/login', 'Inicio de sesión', 'Sign-in'),
+      shot('medical-qr/list', 'Fichas de los residentes', 'Resident records'),
+      shot('medical-qr/print', 'Código QR listo para imprimir', 'QR code ready to print'),
+      shot(
+        'medical-qr/edit',
+        'Edición de la ficha (solo administración)',
+        'Editing a record (admins only)'
+      ),
+      shot('medical-qr/mobile-list', 'Lista en el celular', 'List on the phone')
+    ],
     locales: {
       es: {
         title: 'Medical QR',
@@ -319,6 +434,14 @@ export const projects: Project[] = [
       code: 'https://github.com/Lexuil/dot-editor'
     },
     screenshot: { desktop: dotEditor, desktopLight: dotEditorLight, mobile: dotEditorMobile },
+    gallery: [
+      shot(
+        'dot-editor/filled',
+        'Variables detectadas y resultado en vivo',
+        'Detected variables and live result',
+        true
+      )
+    ],
     locales: {
       es: {
         title: 'doT.js Editor',

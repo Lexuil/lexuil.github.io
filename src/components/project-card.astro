@@ -8,6 +8,7 @@ import type { Project } from '@/types/project'
 import type { Locales } from '@/types/locales'
 import { Icon } from 'astro-icon/components'
 import { Image } from 'astro:assets'
+import { projectPath } from '@/lib/i18n'
 
 interface Props {
   project: Project
@@ -20,12 +21,7 @@ const texts = sectionTexts[locale].projectCard
 const content = project.locales[locale]
 
 const isEven = index % 2 === 0
-// The screenshot opens the most useful public link, if there is one
-const primaryUrl = project.links.live ?? project.links.whatsapp ?? project.links.code
-const ScreenshotWrapper = primaryUrl ? 'a' : 'div'
-const wrapperProps = primaryUrl
-  ? { href: primaryUrl, target: '_blank', rel: 'noopener noreferrer' }
-  : {}
+const detailUrl = projectPath(locale, project.slug)
 ---
 
 <AnimatedSection delay={index * 150}>
@@ -46,7 +42,11 @@ const wrapperProps = primaryUrl
           isEven ? 'lg:col-start-1' : 'lg:col-start-6'
         } lg:row-start-1`}
       >
-        <ScreenshotWrapper {...wrapperProps} class="block relative overflow-hidden rounded-lg">
+        <a
+          href={detailUrl}
+          aria-label={texts.viewDetails(content.title)}
+          class="block relative overflow-hidden rounded-lg"
+        >
           {/* Decorative frame */}
           <div class="absolute inset-0 border border-border/40 rounded-lg z-10 pointer-events-none group-hover:border-primary/30 transition-colors duration-500"></div>
 
@@ -88,21 +88,20 @@ const wrapperProps = primaryUrl
           </div>
 
           {/* Hover indicator - positioned based on image side */}
-          {primaryUrl && (
-            <div
-              class={`absolute bottom-4 z-20 flex items-center gap-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 ${
-                isEven ? 'left-4' : 'right-4'
-              }`}
-            >
-              <span class="text-xs font-mono text-foreground/80 bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-full border border-border/50">
-                {texts.viewProject}
-              </span>
-              <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                <Icon name="lucide:arrow-up-right" class="size-4 text-primary-foreground" />
-              </div>
+          <div
+            class={`absolute bottom-4 z-20 flex items-center gap-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 ${
+              isEven ? 'left-4' : 'right-4'
+            }`}
+            aria-hidden="true"
+          >
+            <span class="text-xs font-mono text-foreground/80 bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-full border border-border/50">
+              {texts.viewProject}
+            </span>
+            <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+              <Icon name="lucide:arrow-right" class="size-4 text-primary-foreground" />
             </div>
-          )}
-        </ScreenshotWrapper>
+          </div>
+        </a>
       </div>
 
       {/* Content Section */}
@@ -120,7 +119,7 @@ const wrapperProps = primaryUrl
 
           {/* Title */}
           <h3 class="text-2xl lg:text-3xl font-semibold text-foreground mb-2 group-hover:text-primary transition-colors duration-300">
-            {content.title}
+            <a href={detailUrl}>{content.title}</a>
           </h3>
           <p class="text-xs font-mono text-muted-foreground mb-4">
             {content.role} · {project.period}
@@ -143,7 +142,18 @@ const wrapperProps = primaryUrl
           </div>
 
           {/* Links */}
-          <ProjectLinks project={project} class={isEven ? '' : 'lg:justify-end'} />
+          <div
+            class={`flex flex-wrap items-center gap-x-6 gap-y-3 ${isEven ? '' : 'lg:justify-end'}`}
+          >
+            <a
+              href={detailUrl}
+              class="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+            >
+              {texts.details}
+              <Icon name="lucide:arrow-right" class="size-3.5" aria-hidden="true" />
+            </a>
+            <ProjectLinks project={project} />
+          </div>
         </div>
       </div>
     </div>

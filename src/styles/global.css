@@ -221,3 +221,45 @@ html {
     @apply font-sans;
   }
 }
+
+/* Long-form project content (Markdown), without @tailwindcss/typography */
+@layer components {
+  .project-prose {
+    @apply text-base leading-relaxed text-muted-foreground;
+
+    & > p:first-child {
+      @apply text-lg text-foreground/90;
+    }
+    & p {
+      @apply mb-5;
+    }
+    & h2 {
+      @apply mt-12 mb-5 text-2xl font-semibold tracking-tight text-foreground first:mt-0;
+    }
+    & h3 {
+      @apply mt-8 mb-3 text-lg font-semibold text-foreground;
+    }
+    & ul,
+    & ol {
+      @apply mb-6 space-y-3 pl-5;
+    }
+    & ul {
+      @apply list-disc marker:text-primary;
+    }
+    & ol {
+      @apply list-decimal marker:text-primary;
+    }
+    & li {
+      @apply pl-1;
+    }
+    & strong {
+      @apply font-semibold text-foreground;
+    }
+    & a {
+      @apply text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary;
+    }
+    & code {
+      @apply rounded bg-secondary px-1.5 py-0.5 font-mono text-[0.85em] text-foreground;
+    }
+  }
+}

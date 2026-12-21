@@ -1,0 +1,224 @@
+---
+import { Image, getImage } from 'astro:assets'
+import type { ImageMetadata } from 'astro'
+import { Icon } from 'astro-icon/components'
+import { cn } from '@/lib/utils'
+import { sectionTexts } from '@/i18/sections'
+import type { Locales } from '@/types/locales'
+
+export interface GalleryEntry {
+  image: ImageMetadata
+  imageLight?: ImageMetadata
+  caption: string
+}
+
+interface Props {
+  items: GalleryEntry[]
+}
+
+const { items } = Astro.props
+const locale = Astro.currentLocale as Locales
+const texts = sectionTexts[locale].projectPage
+
+const fullSize = async (image: ImageMetadata) =>
+  (await getImage({ src: image, width: Math.min(image.width, 1920), format: 'webp' })).src
+
+// Phone screenshots are portrait; they get their own row so they aren't cropped
+const entries = await Promise.all(
+  items.map(async (item, index) => ({
+    ...item,
+    index,
+    isMobile: item.image.height > item.image.width,
+    full: await fullSize(item.image),
+    fullLight: item.imageLight ? await fullSize(item.imageLight) : undefined
+  }))
+)
+const desktop = entries.filter((entry) => !entry.isMobile)
+const mobile = entries.filter((entry) => entry.isMobile)
+---
+
+<div data-gallery-root>
+  {desktop.length > 0 && (
+    <ul class="grid gap-6 sm:grid-cols-2">
+      {desktop.map((entry) => (
+        <li class={cn(desktop.length % 2 === 1 && entry === desktop[0] && 'sm:col-span-2')}>
+          <figure>
+            <button
+              type="button"
+              data-gallery-open={entry.index}
+              aria-label={texts.openImage(entry.caption)}
+              class="group block w-full overflow-hidden rounded-lg border border-border/60 bg-card transition-colors hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {[entry.image, entry.imageLight].map(
+                (image, variant) =>
+                  image && (
+                    <Image
+                      src={image}
+                      alt=""
+                      widths={[480, 800, 1200]}
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                      class={cn(
+                        'aspect-16/10 w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]',
+                        entry.imageLight && (variant === 0 ? 'hidden dark:block' : 'dark:hidden')
+                      )}
+                    />
+                  )
+              )}
+            </button>
+            <figcaption class="mt-2 text-xs text-muted-foreground">{entry.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {mobile.length > 0 && (
+    <ul class="mt-10 flex flex-wrap gap-6">
+      {mobile.map((entry) => (
+        <li class="w-40 sm:w-48">
+          <figure>
+            <button
+              type="button"
+              data-gallery-open={entry.index}
+              aria-label={texts.openImage(entry.caption)}
+              class="group block w-full overflow-hidden rounded-2xl border border-border/60 bg-card transition-colors hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <Image
+                src={entry.image}
+                alt=""
+                widths={[200, 400]}
+                sizes="192px"
+                class="w-full transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+            </button>
+            <figcaption class="mt-2 text-xs text-muted-foreground">{entry.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <dialog
+    data-gallery-dialog
+    aria-label={texts.gallery}
+    class="m-auto size-full max-h-none max-w-none bg-transparent p-0 text-foreground backdrop:bg-background/90 backdrop:backdrop-blur-md"
+  >
+    <div
+      data-gallery-backdrop
+      class="flex size-full flex-col items-center justify-center gap-4 p-4 sm:p-10"
+    >
+      <span
+        hidden
+        data-gallery-count-template
+        data-template={texts.imageCount('{current}', '{total}')}
+      ></span>
+      <div class="flex w-full max-w-6xl items-center justify-between gap-4">
+        <p data-gallery-count class="font-mono text-xs text-muted-foreground"></p>
+        <button
+          type="button"
+          data-gallery-close
+          aria-label={texts.closeGallery}
+          class="inline-flex size-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground hover:text-foreground"
+        >
+          <Icon name="lucide:x" class="size-5" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div
+        data-gallery-backdrop
+        class="relative flex min-h-0 w-full max-w-6xl flex-1 items-center justify-center"
+      >
+        <img
+          data-gallery-image
+          alt=""
+          class="max-h-full max-w-full rounded-lg border border-border/60 object-contain shadow-2xl"
+        />
+        <button
+          type="button"
+          data-gallery-prev
+          aria-label={texts.previousImage}
+          class="absolute left-0 inline-flex size-11 items-center justify-center rounded-full border border-border bg-card/90 text-muted-foreground backdrop-blur hover:text-foreground sm:-left-14"
+        >
+          <Icon name="lucide:chevron-left" class="size-5" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          data-gallery-next
+          aria-label={texts.nextImage}
+          class="absolute right-0 inline-flex size-11 items-center justify-center rounded-full border border-border bg-card/90 text-muted-foreground backdrop-blur hover:text-foreground sm:-right-14"
+        >
+          <Icon name="lucide:chevron-right" class="size-5" aria-hidden="true" />
+        </button>
+      </div>
+
+      <p data-gallery-caption class="max-w-3xl text-center text-sm text-muted-foreground"></p>
+    </div>
+  </dialog>
+
+  <script
+    type="application/json"
+    data-gallery-items
+    set:html={JSON.stringify(
+      entries.map(({ full, fullLight, caption }) => ({ full, fullLight, caption }))
+    )}
+  />
+</div>
+
+<script>
+  interface Item {
+    full: string
+    fullLight?: string
+    caption: string
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-gallery-root]')) {
+    const dialog = root.querySelector<HTMLDialogElement>('[data-gallery-dialog]')
+    const image = root.querySelector<HTMLImageElement>('[data-gallery-image]')
+    const caption = root.querySelector<HTMLElement>('[data-gallery-caption]')
+    const count = root.querySelector<HTMLElement>('[data-gallery-count]')
+    const countTemplate = root.querySelector<HTMLElement>('[data-gallery-count-template]')
+    const items = JSON.parse(
+      root.querySelector('[data-gallery-items]')?.textContent ?? '[]'
+    ) as Item[]
+    if (!dialog || !image || !caption || !count || items.length === 0) continue
+
+    const countLabel = (current: number, total: number) =>
+      (countTemplate?.dataset.template ?? '{current} / {total}')
+        .replace('{current}', String(current))
+        .replace('{total}', String(total))
+
+    let current = 0
+    const show = (index: number) => {
+      current = (index + items.length) % items.length
+      const item = items[current]
+      const dark = document.documentElement.classList.contains('dark')
+      image.src = !dark && item.fullLight ? item.fullLight : item.full
+      image.alt = item.caption
+      caption.textContent = item.caption
+      count.textContent = countLabel(current + 1, items.length)
+    }
+
+    root.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement
+      const opener = target.closest<HTMLElement>('[data-gallery-open]')
+      if (opener) {
+        show(Number(opener.dataset.galleryOpen))
+        dialog.showModal()
+        return
+      }
+      if (target.closest('[data-gallery-prev]')) show(current - 1)
+      else if (target.closest('[data-gallery-next]')) show(current + 1)
+      else if (
+        target.closest('[data-gallery-close]') ||
+        target === dialog ||
+        target.hasAttribute('data-gallery-backdrop')
+      )
+        dialog.close()
+    })
+
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') show(current - 1)
+      if (event.key === 'ArrowRight') show(current + 1)
+    })
+  }
+</script>

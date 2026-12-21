@@ -36,6 +36,8 @@ type SectionTexts = {
   }
   projectCard: {
     viewProject: string
+    details: string
+    viewDetails: (title: string) => string
     featuredProject: string
     moreProjects: string
     all: string
@@ -53,6 +55,23 @@ type SectionTexts = {
     screenshotAlt: (title: string) => string
     mobileScreenshotAlt: (title: string) => string
     linkAriaLabel: (link: string, title: string) => string
+  }
+  projectPage: {
+    backToProjects: string
+    stack: string
+    role: string
+    period: string
+    links: string
+    gallery: string
+    mobileView: string
+    previous: string
+    next: string
+    openImage: (caption: string) => string
+    closeGallery: string
+    previousImage: string
+    nextImage: string
+    imageCount: (current: number | string, total: number | string) => string
+    metaTitle: (title: string) => string
   }
   footer: {
     title: string
@@ -97,6 +116,8 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
     },
     projectCard: {
       viewProject: 'View Project',
+      details: 'Details',
+      viewDetails: (title) => `View ${title} details`,
       featuredProject: 'FEATURED PROJECT',
       moreProjects: 'More projects',
       all: 'All',
@@ -123,6 +144,23 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
       screenshotAlt: (title) => `${title} screenshot`,
       mobileScreenshotAlt: (title) => `${title} mobile screenshot`,
       linkAriaLabel: (link, title) => `${link}: ${title}`
+    },
+    projectPage: {
+      backToProjects: 'All projects',
+      stack: 'Stack',
+      role: 'Role',
+      period: 'Period',
+      links: 'Links',
+      gallery: 'Gallery',
+      mobileView: 'Mobile view',
+      previous: 'Previous project',
+      next: 'Next project',
+      openImage: (caption) => `Open image: ${caption}`,
+      closeGallery: 'Close gallery',
+      previousImage: 'Previous image',
+      nextImage: 'Next image',
+      imageCount: (current, total) => `${current} of ${total}`,
+      metaTitle: (title) => `${title} | Oscar Umaña`
     },
     footer: {
       title: "Let's work together",
@@ -166,6 +204,8 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
     },
     projectCard: {
       viewProject: 'Ver proyecto',
+      details: 'Ver detalles',
+      viewDetails: (title) => `Ver detalles de ${title}`,
       featuredProject: 'PROYECTO DESTACADO',
       moreProjects: 'Más proyectos',
       all: 'Todos',
@@ -192,6 +232,23 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
       screenshotAlt: (title) => `captura de ${title}`,
       mobileScreenshotAlt: (title) => `captura móvil de ${title}`,
       linkAriaLabel: (link, title) => `${link}: ${title}`
+    },
+    projectPage: {
+      backToProjects: 'Todos los proyectos',
+      stack: 'Stack',
+      role: 'Rol',
+      period: 'Periodo',
+      links: 'Enlaces',
+      gallery: 'Galería',
+      mobileView: 'Vista móvil',
+      previous: 'Proyecto anterior',
+      next: 'Proyecto siguiente',
+      openImage: (caption) => `Abrir imagen: ${caption}`,
+      closeGallery: 'Cerrar galería',
+      previousImage: 'Imagen anterior',
+      nextImage: 'Imagen siguiente',
+      imageCount: (current, total) => `${current} de ${total}`,
+      metaTitle: (title) => `${title} | Oscar Umaña`
     },
     footer: {
       title: 'Trabajemos juntos',

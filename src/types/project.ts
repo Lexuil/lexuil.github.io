@@ -30,6 +30,13 @@ export interface ProjectScreenshot {
   mobile?: ImageMetadata
 }
 
+export interface GalleryItem {
+  image: ImageMetadata
+  /** Optional light-theme variant, shown instead of `image` in light mode */
+  imageLight?: ImageMetadata
+  caption: Record<Locales, string>
+}
+
 export interface Project {
   /** URL-safe id, used for the project detail page */
   slug: string
@@ -42,6 +49,11 @@ export interface Project {
   technologies: string[]
   links: ProjectLinks
   screenshot?: ProjectScreenshot
+  /**
+   * Extra images for the project page. The main screenshot is shown first and the
+   * mobile one last, so they don't need to be repeated here.
+   */
+  gallery?: GalleryItem[]
   locales: Record<
     Locales,
     {

@@ -8,14 +8,14 @@ import Footer from './footer.astro'
 
 import { profile } from '@/assets/data/profile'
 import { experience } from '@/assets/data/experience'
-import { projects } from '@/assets/data/projects'
+import { featuredProjects, otherProjects } from '@/assets/data/projects'
 import { skills } from '@/assets/data/skills'
 ---
 
 <MainLayout>
   <HeroSection profile={profile} />
   <ExperienceSection experiences={experience} />
-  <ProjectsSection projects={projects} />
+  <ProjectsSection featured={featuredProjects} others={otherProjects} />
   <SkillsSection skillCategories={skills.categories} />
   <Footer email={profile.email} />
 </MainLayout>

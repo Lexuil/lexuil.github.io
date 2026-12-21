@@ -153,6 +153,25 @@ export const experience: Experience[] = [
     }
   },
   {
+    id: 7,
+    company: 'Tecnokids',
+    companyUrl: '',
+    period: '2022',
+    technologies: ['PHP', 'Moodle', 'MariaDB', 'Next.js'],
+    locales: {
+      es: {
+        role: 'Desarrollador Backend',
+        description:
+          'Extendí en PHP una plataforma de cursos para niños basada en Moodle: reportes de notas, progreso y reacciones a los videos, validación de proyectos y medición del tiempo dedicado a cada actividad.'
+      },
+      en: {
+        role: 'Backend Developer',
+        description:
+          'Extended a Moodle-based course platform for kids in PHP: reports for grades, progress and video reactions, project validation and tracking of the time spent on each activity.'
+      }
+    }
+  },
+  {
     id: 6,
     company: 'Mangalianza',
     companyUrl: 'https://mangalianza.com/',

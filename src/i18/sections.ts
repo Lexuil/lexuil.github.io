@@ -26,13 +26,15 @@ type SectionTexts = {
     toggleMenuAriaLabel: string
   }
   languageSwitcher: {
-    label: string
-    names: Record<Locales, string>
     switchTo: Record<Locales, string>
   }
   themeToggle: {
     toLight: string
     toDark: string
+  }
+  pageEffects: {
+    backToTop: string
+    consoleGreeting: string
   }
   sectionHeadings: {
     experience: string
@@ -44,9 +46,21 @@ type SectionTexts = {
     intro: string
     proof: string
   }
+  skillsSection: {
+    intro: string
+    coreStack: string
+    usedIn: (tech: string) => string
+    noProjects: string
+    showProjects: (tech: string) => string
+  }
   experienceItem: {
     present: string
     activeStatus: string
+    intro: string
+    overviewLabel: string
+    projects: string
+    education: string
+    graduated: string
   }
   projectCard: {
     viewProject: string
@@ -130,25 +144,36 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
         { label: 'Experience', href: '#experience' },
         { label: 'Projects', href: '#projects' },
         { label: 'Services', href: '#services' },
-        { label: 'Skills', href: '#skills' }
+        { label: 'Technologies', href: '#skills' }
       ],
       contact: 'Contact',
       toggleMenuAriaLabel: 'Toggle menu'
     },
     languageSwitcher: {
-      label: 'Language',
-      names: { en: 'English', es: 'Español' },
       switchTo: { en: 'Read in English', es: 'Leer en español' }
     },
     themeToggle: {
       toLight: 'Switch to light theme',
       toDark: 'Switch to dark theme'
     },
+    pageEffects: {
+      backToTop: 'Back to top',
+      consoleGreeting:
+        "Hi! If you're reading this, we probably speak the same language. Let's talk:"
+    },
     sectionHeadings: {
       experience: 'Experience',
       projects: 'Selected Work',
       services: 'How I can help',
       skills: 'Technologies'
+    },
+    skillsSection: {
+      intro:
+        'The tools I work with every day. Pick one to see which projects in this portfolio use it.',
+      coreStack: 'Core stack',
+      usedIn: (tech) => `${tech} in`,
+      noProjects: 'Part of my daily work; not in the public projects listed here.',
+      showProjects: (tech) => `Show projects that use ${tech}`
     },
     services: {
       intro:
@@ -157,7 +182,13 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
     },
     experienceItem: {
       present: 'Present',
-      activeStatus: 'Active'
+      activeStatus: 'Current',
+      intro:
+        'Companies and teams I have worked with. What I built for each one has its own page in the projects below.',
+      overviewLabel: 'Experience by year',
+      projects: 'Projects',
+      education: 'Education',
+      graduated: 'Graduated'
     },
     projectCard: {
       viewProject: 'View Project',
@@ -249,15 +280,17 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
         { label: 'Experiencia', href: '#experience' },
         { label: 'Proyectos', href: '#projects' },
         { label: 'Servicios', href: '#services' },
-        { label: 'Habilidades', href: '#skills' }
+        { label: 'Tecnologías', href: '#skills' }
       ],
       contact: 'Contacto',
       toggleMenuAriaLabel: 'Alternar menú'
     },
     languageSwitcher: {
-      label: 'Idioma',
-      names: { en: 'English', es: 'Español' },
       switchTo: { en: 'Read in English', es: 'Leer en español' }
+    },
+    pageEffects: {
+      backToTop: 'Volver arriba',
+      consoleGreeting: '¡Hola! Si estás leyendo esto, seguro hablamos el mismo idioma. Escríbeme:'
     },
     themeToggle: {
       toLight: 'Cambiar a tema claro',
@@ -269,14 +302,28 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
       services: 'Cómo puedo ayudarte',
       skills: 'Tecnologías'
     },
+    skillsSection: {
+      intro:
+        'Las herramientas con las que trabajo a diario. Elige una para ver qué proyectos de este portafolio la usan.',
+      coreStack: 'Stack principal',
+      usedIn: (tech) => `${tech} en`,
+      noProjects: 'Parte de mi trabajo diario; no aparece en los proyectos públicos de aquí.',
+      showProjects: (tech) => `Ver proyectos que usan ${tech}`
+    },
     services: {
       intro:
         'De la idea a producción: diseño la arquitectura, construyo el producto y lo mantengo funcionando. Estos son los proyectos en los que más valor aporto.',
       proof: 'Míralo en'
     },
     experienceItem: {
-      present: 'Actualidad',
-      activeStatus: 'Activo'
+      present: 'Hoy',
+      activeStatus: 'Actual',
+      intro:
+        'Empresas y equipos con los que he trabajado. Lo que construí para cada uno tiene su propia página en los proyectos de abajo.',
+      overviewLabel: 'Experiencia por año',
+      projects: 'Proyectos',
+      education: 'Educación',
+      graduated: 'Graduado'
     },
     projectCard: {
       viewProject: 'Ver proyecto',

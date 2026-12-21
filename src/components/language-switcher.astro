@@ -1,46 +1,72 @@
 ---
-import { alternatePath, locales } from '@/lib/i18n'
+import { alternatePath } from '@/lib/i18n'
 import { sectionTexts } from '@/i18/sections'
+import { cn } from '@/lib/utils'
 import type { Locales } from '@/types/locales'
 
 interface Props {
   locale: Locales
+  class?: string
 }
 
-const { locale } = Astro.props
+const { locale, class: className } = Astro.props
 const texts = sectionTexts[locale].languageSwitcher
+const target: Locales = locale === 'es' ? 'en' : 'es'
+// Fixed order so the thumb slides between the same two places on every page
+const options: Locales[] = ['es', 'en']
 ---
 
-{/* Link to the same page in each other language; the hash is kept by the script below */}
-<div class="flex items-center font-mono text-xs" role="group" aria-label={texts.label}>
-  {locales.map((target) =>
-    target === locale ? (
-      <span
-        class="rounded-full bg-primary/10 px-2.5 py-1.5 text-primary"
-        aria-current="true"
-        title={texts.names[target]}
-      >
-        {target.toUpperCase()}
-      </span>
-    ) : (
-      <a
-        href={alternatePath(Astro.url.pathname, target)}
-        hreflang={target}
-        lang={target}
-        data-language-link
-        aria-label={texts.switchTo[target]}
-        class="rounded-full px-2.5 py-1.5 text-muted-foreground transition-colors hover:text-foreground"
-      >
-        {target.toUpperCase()}
-      </a>
-    )
+{/*
+  A toggle that is really a link to the same page in the other language.
+  The thumb has a view-transition-name, so it slides across the page change.
+*/}
+<a
+  href={alternatePath(Astro.url.pathname, target)}
+  hreflang={target}
+  data-language-link
+  aria-label={texts.switchTo[target]}
+  title={texts.switchTo[target]}
+  class={cn(
+    'group relative inline-grid h-8 w-18 grid-cols-2 items-center rounded-full border border-border/70 bg-secondary/60 p-0.5 font-mono text-[11px] font-medium transition-colors hover:border-primary/40',
+    className
   )}
-</div>
+>
+  <span
+    aria-hidden="true"
+    class={cn(
+      'absolute top-0.5 bottom-0.5 w-[calc(50%-2px)] rounded-full bg-background shadow-sm ring-1 ring-border/60 transition-transform duration-300 ease-out [view-transition-name:lang-thumb]',
+      locale === 'es' ? 'left-0.5' : 'left-1/2'
+    )}
+    data-language-thumb
+  ></span>
+  {/* Named too, so the labels stay above the sliding thumb during the transition */}
+  <span class="relative z-10 col-span-2 grid grid-cols-2 [view-transition-name:lang-labels]">
+    {options.map((option) => (
+      <span
+        aria-hidden="true"
+        class={cn(
+          'text-center uppercase transition-colors',
+          option === locale ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground'
+        )}
+      >
+        {option}
+      </span>
+    ))}
+  </span>
+</a>
 
 <script>
-  // Keep the current section when switching language, e.g. /#projects → /es/#projects
+  // Keep the current section when switching language, e.g. /#projects → /es/#projects,
+  // and nudge the thumb right away so the click feels instant.
   document.addEventListener('click', (event) => {
     const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('[data-language-link]')
-    if (link && location.hash) link.hash = location.hash
+    if (!link) return
+    if (location.hash) link.hash = location.hash
+    const thumb = link.querySelector<HTMLElement>('[data-language-thumb]')
+    if (thumb && !document.startViewTransition) {
+      thumb.style.transform = thumb.classList.contains('left-0.5')
+        ? 'translateX(100%)'
+        : 'translateX(-100%)'
+    }
   })
 </script>

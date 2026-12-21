@@ -235,4 +235,206 @@
   scroll(
     animate('[data-planet="4"]', { y: ['0vh', '-40vh'], x: ['0vw', '5vw'] }, { ease: 'linear' })
   )
+
+  /*
+   * Planets you can grab and throw with the mouse. They follow the cursor a little
+   * (parallax) and spring back home with a wobble when let go.
+   * The offset goes on the SVG's `translate`, which adds to the float animation and to
+   * the scroll and orbit transforms of its containers.
+   */
+  const finePointer = window.matchMedia('(pointer: fine)')
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+  interface Body {
+    svg: SVGSVGElement
+    shape: SVGCircleElement
+    depth: number
+    x: number
+    y: number
+    vx: number
+    vy: number
+  }
+
+  const DEPTHS = [0.025, 0.04, 0.06, 0.035, 0.07]
+  const SPRING = 0.008
+  const DAMPING = 0.92
+  // Elements that keep their normal click; text keeps its selection (see overText)
+  const INTERACTIVE =
+    'a, button, input, textarea, select, label, summary, dialog, img, [data-spotlight]'
+
+  // True when the point is on actual letters, not just inside a text block
+  const overText = (x: number, y: number) => {
+    const caret = document.caretRangeFromPoint?.(x, y)
+    const node = caret?.startContainer
+    if (!caret || !node || node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim())
+      return false
+    const range = document.createRange()
+    range.setStart(node, Math.max(0, caret.startOffset - 1))
+    range.setEnd(node, Math.min(node.textContent.length, caret.startOffset + 1))
+    return Array.from(range.getClientRects()).some(
+      (rect) =>
+        x >= rect.left - 2 && x <= rect.right + 2 && y >= rect.top - 2 && y <= rect.bottom + 2
+    )
+  }
+
+  const bodies: Body[] = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-planet]')
+  ).flatMap((planet, index) => {
+    const svg = planet.querySelector('svg')
+    const shape = svg?.querySelector('circle')
+    return svg && shape
+      ? [{ svg, shape, depth: DEPTHS[index] ?? 0.03, x: 0, y: 0, vx: 0, vy: 0 }]
+      : []
+  })
+
+  if (bodies.length > 0 && finePointer.matches) {
+    const root = document.documentElement
+    let mouseX = innerWidth / 2
+    let mouseY = innerHeight / 2
+    let dragged: Body | null = null
+    let grabX = 0
+    let grabY = 0
+    let lastX = 0
+    let lastY = 0
+    let running = false
+
+    const center = (body: Body) => {
+      const rect = body.shape.getBoundingClientRect()
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, r: rect.width / 2 }
+    }
+
+    const bodyAt = (x: number, y: number, target: EventTarget | null) => {
+      // Smallest first: a moon in front of a planet wins
+      const hits = bodies
+        .map((body) => ({ body, ...center(body) }))
+        .filter((c) => c.r > 4 && Math.hypot(x - c.x, y - c.y) <= c.r)
+        .sort((a, b) => a.r - b.r)
+      if (hits.length === 0) return null
+      if ((target as Element | null)?.closest?.(INTERACTIVE) || overText(x, y)) return null
+      return hits[0]?.body ?? null
+    }
+
+    // Screen pixels → the SVG's own coordinates, through its containers' rotation and scale
+    // CSS applies `rotate`, then `scale`, then `transform`; translation doesn't matter here
+    const linearPart = (el: Element) => {
+      const style = getComputedStyle(el)
+      let matrix = new DOMMatrix()
+      if (style.rotate && style.rotate !== 'none') {
+        matrix = matrix.rotate(parseFloat(style.rotate.split(' ').at(-1) ?? '0'))
+      }
+      if (style.scale && style.scale !== 'none') {
+        const [sx = 1, sy = sx] = style.scale.split(' ').map(parseFloat)
+        matrix = matrix.scale(sx, sy)
+      }
+      if (style.transform && style.transform !== 'none') {
+        matrix = matrix.multiply(new DOMMatrix(style.transform))
+      }
+      return matrix
+    }
+
+    const toLocal = (body: Body, dx: number, dy: number) => {
+      let matrix = new DOMMatrix()
+      for (let el = body.svg.parentElement; el; el = el.parentElement) {
+        matrix = linearPart(el).multiply(matrix)
+        if (el.dataset.planet !== undefined) break
+      }
+      const { a, b, c, d } = matrix
+      const det = a * d - b * c || 1
+      return { x: (d * dx - c * dy) / det, y: (-b * dx + a * dy) / det }
+    }
+
+    const step = () => {
+      let moving = false
+      const parallax = !reducedMotion.matches
+      for (const body of bodies) {
+        if (body === dragged) continue
+        const targetX = parallax ? (mouseX - innerWidth / 2) * body.depth : 0
+        const targetY = parallax ? (mouseY - innerHeight / 2) * body.depth : 0
+        body.vx = (body.vx + (targetX - body.x) * SPRING) * DAMPING
+        body.vy = (body.vy + (targetY - body.y) * SPRING) * DAMPING
+        body.x += body.vx
+        body.y += body.vy
+        if (Math.abs(body.vx) + Math.abs(body.vy) > 0.02 || Math.abs(targetX - body.x) > 0.2)
+          moving = true
+      }
+      for (const body of bodies) {
+        const local = toLocal(body, body.x, body.y)
+        body.svg.style.translate = `${local.x}px ${local.y}px`
+      }
+      if (moving || dragged) requestAnimationFrame(step)
+      else running = false
+    }
+
+    const wake = () => {
+      if (running) return
+      running = true
+      requestAnimationFrame(step)
+    }
+
+    window.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType !== 'mouse') return
+        mouseX = event.clientX
+        mouseY = event.clientY
+        if (dragged) {
+          dragged.vx = event.clientX - lastX
+          dragged.vy = event.clientY - lastY
+          dragged.x = event.clientX - grabX
+          dragged.y = event.clientY - grabY
+          lastX = event.clientX
+          lastY = event.clientY
+        } else {
+          root.toggleAttribute(
+            'data-planet-hover',
+            bodyAt(event.clientX, event.clientY, event.target) !== null
+          )
+        }
+        wake()
+      },
+      { passive: true }
+    )
+
+    window.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return
+      const body = bodyAt(event.clientX, event.clientY, event.target)
+      if (!body) return
+      event.preventDefault()
+      dragged = body
+      grabX = event.clientX - body.x
+      grabY = event.clientY - body.y
+      lastX = event.clientX
+      lastY = event.clientY
+      body.vx = 0
+      body.vy = 0
+      body.svg.style.scale = '1.08'
+      root.setAttribute('data-planet-dragging', '')
+      wake()
+    })
+
+    const release = () => {
+      if (!dragged) return
+      dragged.svg.style.scale = ''
+      dragged = null
+      root.removeAttribute('data-planet-dragging')
+      wake()
+    }
+    window.addEventListener('pointerup', release)
+    window.addEventListener('pointercancel', release)
+    window.addEventListener('blur', release)
+  }
 </script>
+
+<style is:global>
+  [data-planet] svg {
+    transition: scale 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  html[data-planet-hover] body {
+    cursor: grab;
+  }
+  html[data-planet-dragging],
+  html[data-planet-dragging] * {
+    cursor: grabbing !important;
+    user-select: none;
+  }
+</style>

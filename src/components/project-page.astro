@@ -3,7 +3,6 @@ import { getEntry, render } from 'astro:content'
 import { getImage } from 'astro:assets'
 import { Icon } from 'astro-icon/components'
 import MainLayout from '@layouts/MainLayout.astro'
-import AnimatedSection from '@/components/animated-section.astro'
 import Footer from '@/components/footer.astro'
 import ProjectGallery, { type GalleryEntry } from '@/components/project-gallery.astro'
 import ProjectLinks from '@/components/project-links.astro'
@@ -65,7 +64,7 @@ const statusStyles: Record<ProjectStatus, string> = {
   image={ogImage}
 >
   <article class="mx-auto max-w-6xl px-6 pt-32 pb-24 lg:px-12 lg:pt-40">
-    <AnimatedSection>
+    <div>
       <a
         href={`${localePath(locale)}#projects`}
         class="mb-10 inline-flex items-center gap-2 font-mono text-xs tracking-wider text-muted-foreground uppercase transition-colors hover:text-primary"
@@ -89,33 +88,39 @@ const statusStyles: Record<ProjectStatus, string> = {
             {cardTexts.status[project.status]}
           </span>
         </div>
-        <h1 class="mb-3 text-4xl font-semibold tracking-tight text-foreground lg:text-6xl">
+        <h1
+          class="mb-3 w-fit text-4xl font-semibold tracking-tight text-foreground lg:text-6xl"
+          style={`view-transition-name: project-title-${project.slug}`}
+        >
           {content.title}
         </h1>
         <p class="mb-6 font-mono text-sm text-muted-foreground">{content.role}</p>
         <p class="max-w-3xl text-lg leading-relaxed text-muted-foreground">{content.description}</p>
 
         {entry.data.highlights.length > 0 && (
-          <dl class="mt-10 grid gap-6 border-y border-border/60 py-6 sm:grid-cols-3">
+          <dl class="mt-10 grid grid-cols-3 gap-4 border-y border-border/60 py-6 sm:gap-6">
             {entry.data.highlights.map((highlight) => (
               <div>
                 <dt class="sr-only">{highlight.label}</dt>
                 <dd>
-                  <span class="block text-2xl font-semibold text-foreground">
+                  <span class="block text-lg font-semibold text-foreground sm:text-2xl">
                     {highlight.value}
                   </span>
-                  <span class="text-sm text-muted-foreground">{highlight.label}</span>
+                  <span class="block text-xs leading-snug text-muted-foreground sm:text-sm">{highlight.label}</span>
                 </dd>
               </div>
             ))}
           </dl>
         )}
       </header>
-    </AnimatedSection>
+    </div>
 
     {project.screenshot && (
-      <AnimatedSection delay={150}>
-        <div class="mb-20 overflow-hidden rounded-xl border border-border/60 bg-card shadow-2xl">
+      <div>
+        <div
+          class="mb-20 overflow-hidden rounded-xl border border-border/60 bg-card shadow-2xl"
+          style={`view-transition-name: project-shot-${project.slug}`}
+        >
           <ProjectScreenshot
             screenshot={project.screenshot}
             alt={cardTexts.screenshotAlt(content.title)}
@@ -124,7 +129,7 @@ const statusStyles: Record<ProjectStatus, string> = {
             class="aspect-16/10 w-full object-cover object-top"
           />
         </div>
-      </AnimatedSection>
+      </div>
     )}
 
     <div class="grid gap-16 lg:grid-cols-12">

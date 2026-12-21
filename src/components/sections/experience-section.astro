@@ -1,93 +1,294 @@
 ---
+import { Icon } from 'astro-icon/components'
 import AnimatedSection from '@/components/animated-section.astro'
-import TechIcon from '@/components/tech-icon.astro'
 import SectionContainer from '@/components/section-container.astro'
 import SectionHeading from '@/components/section-heading.astro'
+import TechIconMinimal from '@/components/tech-icon-minimal.astro'
+import { projects } from '@/assets/data/projects'
 import { sectionTexts } from '@/i18/sections'
-import { Icon } from 'astro-icon/components'
-import type { Experience } from '@/types/experience'
+import { projectPath } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
+import type { Education, Experience } from '@/types/experience'
 import type { Locales } from '@/types/locales'
-
-const locale = Astro.currentLocale as Locales
 
 interface Props {
   experiences: Experience[]
+  education: Education
 }
-const { experiences } = Astro.props
+
+const { experiences, education } = Astro.props
+const locale = Astro.currentLocale as Locales
+const texts = sectionTexts[locale].experienceItem
+
+const currentYear = new Date().getFullYear()
+const firstYear = Math.min(...experiences.map((exp) => exp.start))
+const years = Array.from({ length: currentYear - firstYear + 1 }, (_, i) => firstYear + i)
+
+const period = (exp: Experience) => {
+  if (!exp.end) return `${exp.start} — ${texts.present}`
+  return exp.start === exp.end ? String(exp.start) : `${exp.start} — ${exp.end}`
+}
+
+const projectTitle = (slug: string) => {
+  const project = projects.find((p) => p.slug === slug)
+  if (!project) throw new Error(`Experience links to unknown project: ${slug}`)
+  return project.locales[locale].title
+}
+
+// Overview rows, oldest first so the bars read left to right like a chart
+const overview = [...experiences].reverse()
 ---
 
 <SectionContainer id="experience" class="py-24 lg:py-32">
-  <SectionHeading number="02." title={sectionTexts[locale].sectionHeadings.experience} />
+  <SectionHeading
+    number="02."
+    title={sectionTexts[locale].sectionHeadings.experience}
+    class="mb-8"
+  />
 
-  <div class="space-y-2">
-    {
-      experiences.map((exp) => {
-        const companyUrl = (exp.companyUrl ?? '').trim()
-        const hasCompanyUrl = Boolean(companyUrl && companyUrl !== '#')
-        const WrapperTag = hasCompanyUrl ? 'a' : 'div'
-        const wrapperProps = hasCompanyUrl
-          ? { href: companyUrl, target: '_blank', rel: 'noopener noreferrer' }
-          : {}
+  <AnimatedSection>
+    <p class="mb-12 max-w-2xl leading-relaxed text-muted-foreground">{texts.intro}</p>
+  </AnimatedSection>
 
-        return (
-          <AnimatedSection delay={300}>
-            <WrapperTag
-              {...wrapperProps}
-              class="group block p-6 -mx-6 rounded-xl hover:bg-card/50 transition-all duration-300"
+  {/* Years at a glance: one bar per company, overlaps included */}
+  <AnimatedSection>
+    <figure
+      class="mb-20 hidden rounded-xl border border-border/60 bg-card/60 p-6 backdrop-blur-sm md:block"
+      aria-label={texts.overviewLabel}
+    >
+      <div
+        class="grid items-center gap-x-0 gap-y-2.5"
+        style={`grid-template-columns: 11rem repeat(${years.length}, minmax(0, 1fr))`}
+      >
+        <span></span>
+        {years.map((year) => (
+          <span class="border-l border-border/60 pl-2 font-mono text-[11px] text-muted-foreground">
+            {year}
+          </span>
+        ))}
+        {overview.map((exp, row) => {
+          const end = exp.end ?? currentYear
+          return (
+            <>
+              <a
+                href={`#exp-${exp.id}`}
+                class="truncate pr-4 text-xs text-muted-foreground transition-colors hover:text-primary"
+                style={`grid-row: ${row + 2}`}
+              >
+                {exp.company}
+              </a>
+              <a
+                href={`#exp-${exp.id}`}
+                data-timeline-bar
+                aria-label={`${exp.company} · ${period(exp)}`}
+                title={`${exp.company} · ${period(exp)}`}
+                class={cn(
+                  'group relative h-2.5 origin-left scale-x-0 rounded-full transition-[transform,filter] duration-700 ease-out hover:brightness-125',
+                  exp.end ? 'bg-muted-foreground/40' : 'bg-linear-to-r from-primary/60 to-primary'
+                )}
+                style={`grid-row: ${row + 2}; grid-column: ${exp.start - firstYear + 2} / ${end - firstYear + 3}; margin: 0 6px; transition-delay: ${row * 90}ms`}
+              >
+                {!exp.end && (
+                  <span class="absolute top-1/2 -right-1 size-2.5 -translate-y-1/2 rounded-full bg-primary">
+                    <span class="absolute inset-0 animate-ping rounded-full bg-primary/60 motion-reduce:hidden" />
+                  </span>
+                )}
+              </a>
+            </>
+          )
+        })}
+      </div>
+    </figure>
+  </AnimatedSection>
+
+  {/* Timeline */}
+  <ol class="relative" data-timeline>
+    {/* Track and the part already scrolled past */}
+    <span
+      aria-hidden="true"
+      class="absolute top-2 bottom-2 left-[7px] w-px bg-border md:left-[calc(10rem+7px)]"
+    ></span>
+    <span
+      aria-hidden="true"
+      data-timeline-fill
+      class="absolute top-2 bottom-2 left-[7px] w-px origin-top scale-y-0 bg-linear-to-b from-primary to-primary/40 md:left-[calc(10rem+7px)]"
+    ></span>
+
+    {experiences.map((exp) => {
+      const content = exp.locales[locale]
+      const current = !exp.end
+      return (
+        <li
+          id={`exp-${exp.id}`}
+          data-timeline-item
+          class="group/item relative grid scroll-mt-28 gap-3 pb-12 pl-10 md:grid-cols-[10rem_1fr] md:gap-0 md:pl-0"
+        >
+          {/* Dot */}
+          <span
+            aria-hidden="true"
+            class="absolute top-1.5 left-0 flex size-[15px] items-center justify-center rounded-full border border-border bg-background transition-colors duration-500 group-data-[reached]/item:border-primary md:left-40"
+          >
+            <span
+              class={cn(
+                'size-1.5 rounded-full bg-muted-foreground/40 transition-colors duration-500 group-data-[reached]/item:bg-primary',
+                current && 'bg-primary'
+              )}
+            />
+          </span>
+
+          <p class="pt-0.5 font-mono text-xs tracking-wider text-muted-foreground md:pr-8">
+            {period(exp)}
+          </p>
+
+          <AnimatedSection class="md:pl-12">
+            <article
+              data-spotlight
+              class="rounded-xl border border-border/60 bg-card/70 p-6 backdrop-blur-sm transition-colors duration-300 hover:border-primary/40"
             >
-              <div class="grid lg:grid-cols-[180px_1fr] gap-4 lg:gap-12">
-                <div class="text-xs tracking-wider text-muted-foreground/60 font-mono pt-1">
-                  {exp.period}
-                  {exp.currentActive ? ` - ${sectionTexts[locale].experienceItem.present}` : ''}
-                </div>
-                <div>
-                  <h3 class="text-base font-medium text-foreground mb-1 flex items-center gap-2 group-hover:text-primary transition-colors">
-                    {exp.locales[locale].role}
-                    <span class="text-muted-foreground">·</span>
-                    <span class="text-primary/80">{exp.company}</span>
-                    {exp.currentActive && (
-                      <span class="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wide text-primary">
-                        {sectionTexts[locale].experienceItem.activeStatus}
-                      </span>
-                    )}
-                    {hasCompanyUrl && (
+              <header class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <h3 class="text-lg font-semibold text-foreground">
+                  {exp.companyUrl ? (
+                    <a
+                      href={exp.companyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="group/link inline-flex items-center gap-1 transition-colors hover:text-primary"
+                    >
+                      {exp.company}
                       <Icon
                         name="lucide:arrow-up-right"
-                        class="size-4 opacity-0 -translate-y-1 translate-x-1 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 transition-all duration-300"
+                        class="size-4 opacity-40 transition-all group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 group-hover/link:opacity-100"
+                        aria-hidden="true"
                       />
-                    )}
-                  </h3>
-                  <p class="text-sm text-muted-foreground leading-relaxed mb-5 max-w-xl">
-                    {exp.locales[locale].description}
-                  </p>
-                  {exp.technologiesByYear?.length ? (
-                    <div class="space-y-3">
-                      {exp.technologiesByYear.map((yearTech) => (
-                        <div class="flex items-center gap-2">
-                          <p class="text-xs font-mono tracking-wider text-muted-foreground/70">
-                            {yearTech.year}
-                          </p>
-                          <div class="flex flex-wrap gap-2">
-                            {yearTech.technologies.map((tech) => (
-                              <TechIcon name={tech} size="sm" />
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                    </a>
                   ) : (
-                    <div class="flex flex-wrap gap-2">
-                      {exp.technologies.map((tech) => (
-                        <TechIcon name={tech} size="sm" />
-                      ))}
-                    </div>
+                    exp.company
                   )}
+                </h3>
+                {current && (
+                  <span class="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[10px] tracking-wide text-primary uppercase">
+                    {texts.activeStatus}
+                  </span>
+                )}
+              </header>
+              <p class="mb-4 text-sm text-foreground/80">
+                {content.role}
+                {content.note && <span class="text-muted-foreground"> · {content.note}</span>}
+              </p>
+              <p class="mb-4 text-sm leading-relaxed text-muted-foreground">{content.summary}</p>
+              <ul class="mb-6 space-y-2 text-sm leading-relaxed text-muted-foreground">
+                {content.highlights.map((highlight) => (
+                  <li class="flex gap-3">
+                    <Icon
+                      name="lucide:chevron-right"
+                      class="mt-1 size-3.5 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    {highlight}
+                  </li>
+                ))}
+              </ul>
+              <footer class="flex flex-col gap-4 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap items-center gap-2">
+                  {exp.projects.map((slug) => (
+                    <a
+                      href={projectPath(locale, slug)}
+                      class="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/60 px-3 py-1 text-xs text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                    >
+                      {projectTitle(slug)}
+                      <Icon name="lucide:arrow-right" class="size-3" aria-hidden="true" />
+                    </a>
+                  ))}
                 </div>
-              </div>
-            </WrapperTag>
+                <div class="flex flex-wrap gap-3">
+                  {exp.technologies.map((tech) => (
+                    <TechIconMinimal name={tech} />
+                  ))}
+                </div>
+              </footer>
+            </article>
           </AnimatedSection>
-        )
-      })
-    }
-  </div>
+        </li>
+      )
+    })}
+
+    {/* Education closes the timeline */}
+    <li
+      data-timeline-item
+      class="group/item relative grid gap-3 pl-10 md:grid-cols-[10rem_1fr] md:gap-0 md:pl-0"
+    >
+      <span
+        aria-hidden="true"
+        class="absolute top-0 left-[-4px] flex size-[23px] items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors duration-500 group-data-[reached]/item:border-primary group-data-[reached]/item:text-primary md:left-[calc(10rem-4px)]"
+      >
+        <Icon name="lucide:graduation-cap" class="size-3" />
+      </span>
+      <p class="pt-0.5 font-mono text-xs tracking-wider text-muted-foreground md:pr-8">
+        {texts.graduated} · {education.year}
+      </p>
+      <AnimatedSection class="md:pl-12">
+        <p class="font-mono text-[11px] tracking-widest text-primary uppercase">
+          {texts.education}
+        </p>
+        <p class="mt-1 text-base font-semibold text-foreground">
+          {education.locales[locale].degree}
+        </p>
+        <p class="text-sm text-muted-foreground">
+          {education.url ? (
+            <a
+              href={education.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="transition-colors hover:text-primary"
+            >
+              {education.institution}
+            </a>
+          ) : (
+            education.institution
+          )}
+        </p>
+      </AnimatedSection>
+    </li>
+  </ol>
 </SectionContainer>
+
+<script>
+  const timeline = document.querySelector<HTMLElement>('[data-timeline]')
+  const fill = timeline?.querySelector<HTMLElement>('[data-timeline-fill]')
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-timeline-item]'))
+  const bars = document.querySelectorAll<HTMLElement>('[data-timeline-bar]')
+
+  // Bars grow in once the overview is on screen
+  const barObserver = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      for (const bar of bars) bar.classList.remove('scale-x-0')
+      barObserver.disconnect()
+    },
+    { threshold: 0.4 }
+  )
+  if (bars[0]) barObserver.observe(bars[0])
+
+  // The line fills up to the reading position and lights each dot it passes
+  if (timeline && fill) {
+    let ticking = false
+    const update = () => {
+      ticking = false
+      const mark = window.innerHeight * 0.6
+      const rect = timeline.getBoundingClientRect()
+      const progress = Math.min(Math.max((mark - rect.top) / rect.height, 0), 1)
+      fill.style.transform = `scaleY(${progress})`
+      for (const item of items) {
+        item.toggleAttribute('data-reached', item.getBoundingClientRect().top + 8 < mark)
+      }
+    }
+    const onScroll = () => {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(update)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    update()
+  }
+</script>

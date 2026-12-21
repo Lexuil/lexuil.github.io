@@ -1,23 +1,33 @@
 import type { Locales } from '@/types/locales'
 
-export interface ExperienceTechnologiesByYear {
-  year: string
-  technologies: string[]
-}
-
+/** A company on the experience timeline. Project details live on the project pages. */
 export interface Experience {
-  id: number
+  id: string
   company: string
-  companyUrl: string
-  period: string
-  currentActive?: boolean
+  companyUrl?: string
+  /** Year it started */
+  start: number
+  /** Year it ended; leave it out while it's ongoing */
+  end?: number
+  /** Project slugs done there, linked from the timeline */
+  projects: string[]
+  /** Main stack, a few items */
   technologies: string[]
-  technologiesByYear?: ExperienceTechnologiesByYear[]
   locales: Record<
     Locales,
     {
-      description: string
       role: string
+      /** e.g. 'via CEINTECCI' or 'Part-time' */
+      note?: string
+      summary: string
+      highlights: string[]
     }
   >
+}
+
+export interface Education {
+  institution: string
+  url?: string
+  year: number
+  locales: Record<Locales, { degree: string }>
 }

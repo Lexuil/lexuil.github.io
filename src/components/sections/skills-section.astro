@@ -1,41 +1,180 @@
 ---
+import { Icon } from 'astro-icon/components'
 import AnimatedSection from '@/components/animated-section.astro'
-import TechIcon from '@/components/tech-icon.astro'
 import SectionContainer from '@/components/section-container.astro'
 import SectionHeading from '@/components/section-heading.astro'
+import { projects } from '@/assets/data/projects'
 import { sectionTexts } from '@/i18/sections'
+import { projectPath } from '@/lib/i18n'
 import type { Locales } from '@/types/locales'
 import type { SkillCategory } from '@/types/skills'
+import { techIcons } from '@/types/tech-icons'
 
 interface Props {
+  coreStack: string[]
   skillCategories: SkillCategory[]
 }
 
-const { skillCategories } = Astro.props
+const { coreStack, skillCategories } = Astro.props
 const locale = Astro.currentLocale as Locales
+const texts = sectionTexts[locale].skillsSection
+
+// Which public projects use each technology
+const usage = new Map<string, { title: string; href: string }[]>()
+for (const project of projects) {
+  for (const tech of project.technologies) {
+    usage.set(tech, [
+      ...(usage.get(tech) ?? []),
+      { title: project.locales[locale].title, href: projectPath(locale, project.slug) }
+    ])
+  }
+}
+
+const slug = (tech: string) => tech.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 ---
 
 <SectionContainer id="skills" class="py-24 lg:py-32">
-  <SectionHeading number="05." title={sectionTexts[locale].sectionHeadings.skills} />
+  <SectionHeading number="05." title={sectionTexts[locale].sectionHeadings.skills} class="mb-8" />
 
-  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
-    {
-      skillCategories.map((category, categoryIndex) => (
-        <AnimatedSection delay={categoryIndex * 250}>
-          <div>
-            <h3 class="text-xs font-mono text-primary/70 tracking-wider mb-6 pb-3 border-b border-border/30">
-              {category.locales[locale].name}
-            </h3>
-            <div class="flex flex-wrap gap-2">
-              {category.skills.map((skill) => (
-                <div>
-                  <TechIcon name={skill} size="md" showLabel />
-                </div>
-              ))}
-            </div>
+  <AnimatedSection>
+    <p class="mb-12 max-w-2xl leading-relaxed text-muted-foreground">{texts.intro}</p>
+  </AnimatedSection>
+
+  {/* Core stack */}
+  <AnimatedSection>
+    <h3 class="mb-5 font-mono text-xs tracking-widest text-primary uppercase">{texts.coreStack}</h3>
+    <ul class="mb-16 grid grid-cols-4 gap-3 sm:grid-cols-8">
+      {coreStack.map((tech) => {
+        const icon = techIcons[tech]
+        return (
+          <li
+            data-spotlight
+            class="group flex flex-col items-center gap-2 rounded-xl border border-border/60 bg-card/70 px-2 py-4 text-center backdrop-blur-sm transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/40"
+          >
+            {icon && (
+              <Icon
+                name={icon.icon}
+                class="size-7 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6 sm:size-8"
+                style={{ color: icon.color }}
+                aria-hidden="true"
+              />
+            )}
+            <span class="text-[11px] font-medium text-foreground sm:text-xs">{tech}</span>
+          </li>
+        )
+      })}
+    </ul>
+  </AnimatedSection>
+
+  {/* Categories: each technology opens the projects that use it */}
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    {skillCategories.map((category, categoryIndex) => (
+      <AnimatedSection delay={(categoryIndex % 4) * 100} class="h-full">
+        <section
+          data-spotlight
+          data-skill-card
+          class="flex h-full flex-col rounded-xl border border-border/60 bg-card/70 p-5 backdrop-blur-sm transition-colors duration-300 hover:border-primary/30"
+        >
+          <h3 class="mb-4 flex items-center gap-2 text-sm font-semibold text-foreground">
+            <Icon name={category.icon} class="size-4 text-primary" aria-hidden="true" />
+            {category.locales[locale].name}
+          </h3>
+          <div class="flex flex-wrap gap-1.5">
+            {category.skills.map((tech) => {
+              const icon = techIcons[tech]
+              const count = usage.get(tech)?.length ?? 0
+              return (
+                <button
+                  type="button"
+                  data-skill={slug(tech)}
+                  aria-pressed="false"
+                  aria-controls={`skill-${slug(tech)}`}
+                  aria-label={texts.showProjects(tech)}
+                  class="group/chip inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/50 px-2 py-1 text-[11px] text-muted-foreground transition-all duration-200 hover:border-border hover:text-foreground aria-pressed:border-primary/50 aria-pressed:bg-primary/10 aria-pressed:text-foreground"
+                >
+                  {icon && (
+                    <Icon
+                      name={icon.icon}
+                      class="size-3.5 opacity-80 transition-transform duration-300 group-hover/chip:scale-110 group-hover/chip:opacity-100"
+                      style={{ color: icon.color }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  {tech}
+                  {count > 0 && (
+                    <span class="rounded bg-secondary px-1 font-mono text-[9px] text-muted-foreground">
+                      {count}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
           </div>
-        </AnimatedSection>
-      ))
-    }
+
+          {category.skills.map((tech) => {
+            const used = usage.get(tech) ?? []
+            return (
+              <div
+                id={`skill-${slug(tech)}`}
+                data-skill-detail={slug(tech)}
+                hidden
+                class="mt-4 border-t border-border/60 pt-3 text-xs"
+              >
+                {used.length > 0 ? (
+                  <>
+                    <p class="mb-2 font-mono text-muted-foreground">{texts.usedIn(tech)}</p>
+                    <ul class="flex flex-wrap gap-x-3 gap-y-1.5">
+                      {used.map((project) => (
+                        <li>
+                          <a
+                            href={project.href}
+                            class="inline-flex items-center gap-0.5 text-foreground transition-colors hover:text-primary"
+                          >
+                            {project.title}
+                            <Icon name="lucide:arrow-up-right" class="size-3" aria-hidden="true" />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <p class="text-muted-foreground">{texts.noProjects}</p>
+                )}
+              </div>
+            )
+          })}
+        </section>
+      </AnimatedSection>
+    ))}
   </div>
 </SectionContainer>
+
+<script>
+  // One open technology per card; pressing it again closes it
+  for (const card of document.querySelectorAll<HTMLElement>('[data-skill-card]')) {
+    const buttons = card.querySelectorAll<HTMLButtonElement>('[data-skill]')
+    const details = card.querySelectorAll<HTMLElement>('[data-skill-detail]')
+
+    card.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-skill]')
+      if (!button) return
+      const open = button.getAttribute('aria-pressed') !== 'true'
+      for (const other of buttons) other.setAttribute('aria-pressed', 'false')
+      for (const detail of details) detail.hidden = true
+      if (!open) return
+      button.setAttribute('aria-pressed', 'true')
+      const detail = card.querySelector<HTMLElement>(
+        `[data-skill-detail="${button.dataset.skill}"]`
+      )
+      if (!detail) return
+      detail.hidden = false
+      detail.animate(
+        [
+          { opacity: 0, transform: 'translateY(-4px)' },
+          { opacity: 1, transform: 'none' }
+        ],
+        { duration: 220, easing: 'ease-out' }
+      )
+    })
+  }
+</script>

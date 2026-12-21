@@ -38,11 +38,15 @@ const statusStyles: Record<ProjectStatus, string> = {
 
 <article
   data-project-tile
+  data-spotlight
   data-category={project.category}
-  class="group relative flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card/70 backdrop-blur-sm transition-colors duration-300 hover:border-primary/40"
+  class="group relative flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card/70 backdrop-blur-sm transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-black/5"
 >
   {/* Preview */}
-  <div class="relative aspect-16/10 overflow-hidden border-b border-border/60 bg-secondary/40">
+  <div
+    class="relative aspect-16/10 overflow-hidden border-b border-border/60 bg-secondary/40"
+    style={`view-transition-name: project-shot-${project.slug}`}
+  >
     {project.screenshot ? (
       <ProjectScreenshot
         screenshot={project.screenshot}
@@ -79,7 +83,10 @@ const statusStyles: Record<ProjectStatus, string> = {
       </span>
     </div>
 
-    <h4 class="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
+    <h4
+      class="w-fit text-lg font-semibold text-foreground group-hover:text-primary transition-colors"
+      style={`view-transition-name: project-title-${project.slug}`}
+    >
       {/* Stretched link: the whole card opens the project page; ProjectLinks sit above it */}
       <a
         href={projectPath(locale, project.slug)}

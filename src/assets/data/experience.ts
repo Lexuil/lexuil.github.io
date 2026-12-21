@@ -1,204 +1,193 @@
-import type { Experience } from '@/types/experience'
+import type { Education, Experience } from '@/types/experience'
 
+/** Newest first, by start year */
 export const experience: Experience[] = [
   {
-    id: 1,
+    id: 'biosuministros',
     company: 'Biosuministros',
-    companyUrl: '',
-    period: '2025',
+    start: 2025,
+    end: 2025,
+    projects: ['biosuministros'],
     technologies: ['Nuxt', 'Cloudflare', 'Shopify'],
     locales: {
       es: {
-        role: 'Desarrollador Fullstack',
-        description:
-          'Desarrollé e integré herramientas personalizadas para automatizar la sincronización de inventarios y ventas entre Shopify y Word Office, optimizando la eficiencia operativa.'
+        role: 'Desarrollador Full Stack',
+        summary: 'Panel interno que conecta la tienda en Shopify con la operación de la empresa.',
+        highlights: [
+          'Sincronización del inventario de Shopify con el de la empresa.',
+          'Generación de los archivos para el sistema de facturación.',
+          'Vista de pedidos con la ubicación de cada producto en la bodega.'
+        ]
       },
       en: {
-        role: 'Fullstack Developer',
-        description:
-          'Developed and integrated custom tools to automate inventory and sales synchronization between Shopify and Word Office, streamlining operational efficiency.'
+        role: 'Full Stack Developer',
+        summary:
+          "Internal dashboard that connects the Shopify store with the company's operations.",
+        highlights: [
+          "Shopify stock synced with the company's inventory.",
+          'Files generated for the billing system.',
+          'Orders view with where each product sits in the warehouse.'
+        ]
       }
     }
   },
   {
-    id: 2,
+    id: 'onu-mujeres',
     company: 'ONU Mujeres Colombia',
     companyUrl: 'https://colombia.unwomen.org/es',
-    period: '2024 - 2025',
-    technologies: [
-      'AWS',
-      'Terraform',
-      'Next.js',
-      'Tailwind CSS',
-      'DynamoDB',
-      'S3',
-      'Docker',
-      'WhatsApp'
-    ],
+    start: 2024,
+    end: 2025,
+    projects: ['chatbot-onu-mujeres'],
+    technologies: ['AWS', 'Next.js', 'DynamoDB', 'Terraform'],
     locales: {
       es: {
-        role: 'Desarrollador Fullstack',
-        description:
-          'Lideré el desarrollo de un chatbot automatizado con AWS Lex y Lambda para facilitar el acceso a presupuestos de igualdad de género, incluyendo la generación dinámica de estadísticas visuales y dashboards de análisis.'
+        role: 'Desarrollador Full Stack',
+        note: 'vía CEINTECCI',
+        summary:
+          'Chatbot de WhatsApp para consultar los presupuestos para la igualdad de género y los datos abiertos del DNP.',
+        highlights: [
+          'Chatbot en Node.js con AWS Lex y Lambda.',
+          'Imágenes de estadísticas generadas al vuelo dentro de la conversación.',
+          'Panel de analítica para seguir el uso y la precisión del bot.'
+        ]
       },
       en: {
-        role: 'Fullstack Developer',
-        description:
-          'Led the development of an automated chatbot using AWS Lex and Lambda to provide access to gender equality budgets, featuring dynamic statistics image generation and custom analytics dashboards.'
+        role: 'Full Stack Developer',
+        note: 'via CEINTECCI',
+        summary:
+          "WhatsApp chatbot to explore gender-equality budgets and the National Planning Department's open data.",
+        highlights: [
+          'Node.js chatbot with AWS Lex and Lambda.',
+          'Statistics images generated on the fly inside the conversation.',
+          'Analytics dashboard to track usage and bot accuracy.'
+        ]
       }
     }
   },
   {
-    id: 3,
+    id: 'ecci',
     company: 'Universidad ECCI',
     companyUrl: 'https://ecci.edu.co',
-    period: '2023',
-    currentActive: true,
-    technologies: [],
-    technologiesByYear: [
-      {
-        year: '2023',
-        technologies: ['IBM Cloud', 'Docker', 'WhatsApp', 'MongoDB', 'React', 'Express']
-      },
-      {
-        year: '2024',
-        technologies: ['IBM Cloud', 'Docker', 'WhatsApp', 'MongoDB', 'Next.js', 'Tailwind CSS']
-      },
-      {
-        year: '2025',
-        technologies: [
-          'AWS',
-          'Terraform',
-          'Next.js',
-          'Nest.js',
-          'Turborepo',
-          'Tailwind CSS',
-          'PostgreSQL',
-          'DynamoDB',
-          'Redis',
-          'S3',
-          'Docker',
-          'WhatsApp'
+    start: 2023,
+    projects: ['chatbot-ecci', 'sat-ecci'],
+    technologies: ['AWS', 'Nest.js', 'Next.js', 'Turborepo', 'Terraform', 'PostgreSQL'],
+    locales: {
+      es: {
+        role: 'Desarrollador Full Stack',
+        note: 'CEINTECCI',
+        summary:
+          'Construyo las plataformas de atención y de analítica académica de la universidad, de la arquitectura a la infraestructura.',
+        highlights: [
+          'Plataforma omnicanal con más de 16k conversaciones automatizadas y 5k con agentes humanos al mes.',
+          'Servicio de mensajería masiva para campañas sobre la WhatsApp Cloud API.',
+          'Monorepo con Turborepo: UI, tipos y contratos de API compartidos, e infraestructura con Terraform.',
+          'Framework propio en AWS Lambda para integrar Lex y modelos de lenguaje con Bedrock.'
         ]
       },
-      {
-        year: '2026',
-        technologies: [
-          'AWS',
-          'Terraform',
-          'Next.js',
-          'Nest.js',
-          'Turborepo',
-          'Tailwind CSS',
-          'PostgreSQL',
-          'DynamoDB',
-          'Redis',
-          'S3',
-          'Docker',
-          'WhatsApp',
-          'Strapi',
-          'Twenty'
+      en: {
+        role: 'Full Stack Developer',
+        note: 'CEINTECCI',
+        summary:
+          "I build the university's support and academic analytics platforms, from architecture to infrastructure.",
+        highlights: [
+          'Omnichannel platform with 16k+ automated and 5k+ human-agent conversations a month.',
+          'Bulk messaging service for campaigns on the WhatsApp Cloud API.',
+          'Turborepo monorepo: shared UI, types and API contracts, with Terraform infrastructure.',
+          'In-house AWS Lambda framework to integrate Lex and language models through Bedrock.'
         ]
       }
-    ],
-    locales: {
-      es: {
-        role: 'Desarrollador Fullstack',
-        description:
-          'Diseñé una plataforma omnicanal que gestiona más de 16k conversaciones mensuales, implementando una infraestructura de monorepo (Turborepo) e integrando LLMs a través de AWS Bedrock para atención automatizada ademas de un dashboard para comunicación en tiempo real entre usuarios y agentes humanos.'
-      },
-      en: {
-        role: 'Fullstack Developer',
-        description:
-          'Architected an omni-channel platform handling 16k+ monthly interactions, implementing a monorepo structure (Turborepo) and integrating LLMs via AWS Bedrock for automated customer service, along with a real-time dashboard for seamless communication between users and human agents.'
-      }
     }
   },
   {
-    id: 4,
+    id: 'mangaline',
     company: 'Mangaline',
     companyUrl: 'https://www.mangalinecomics.com',
-    period: '2023',
-    technologies: ['Wordpress', 'Woocommerce'],
+    start: 2023,
+    end: 2023,
+    projects: ['mangaline-shop', 'mangaline-landing'],
+    technologies: ['Wordpress', 'Woocommerce', 'React', 'Tailwind CSS'],
     locales: {
       es: {
-        role: 'Desarrollador Web',
-        description:
-          'Implementé y personalicé soluciones de e-commerce sobre WooCommerce para optimizar la distribución nacional de contenido editorial.'
+        role: 'Desarrollador Web y Frontend',
+        summary: 'La tienda y la página de lanzamiento de una editorial colombiana de manga.',
+        highlights: [
+          'Tienda en WooCommerce con reservas y promociones.',
+          'Landing en React para anunciar las primeras licencias y la preventa.'
+        ]
       },
       en: {
-        role: 'Web Developer',
-        description:
-          'Implemented and customized e-commerce solutions on WooCommerce to optimize national editorial content distribution.'
+        role: 'Web and Frontend Developer',
+        summary: 'The store and launch page of a Colombian manga publisher.',
+        highlights: [
+          'WooCommerce store with pre-orders and promotions.',
+          'React landing page to announce the first licenses and the pre-sale.'
+        ]
       }
     }
   },
   {
-    id: 5,
-    company: 'Mangaline',
-    companyUrl: 'https://www.mangalinecomics.com',
-    period: '2023',
-    technologies: ['React', 'Tailwind CSS', 'Vite'],
+    id: 'mangalianza',
+    company: 'Mangalianza',
+    companyUrl: 'https://mangalianza.com/',
+    start: 2022,
+    projects: ['mangalianza'],
+    technologies: ['Laravel', 'Vue.js', 'Typesense', 'Docker', 'Coolify'],
     locales: {
       es: {
-        role: 'Desarrollador Frontend',
-        description:
-          'Diseñé y construí una landing page de precentación de la marca, introduciendo animaciones personalizadas y optimizando la experiencia móvil para aumentar la retención de visitantes.'
+        role: 'Desarrollador Full Stack',
+        note: 'Medio tiempo',
+        summary:
+          'Único desarrollador de la tienda en línea de una distribuidora de manga en Colombia y Perú.',
+        highlights: [
+          'Motor de e-commerce a medida en Laravel y Vue con catálogo multirregión.',
+          'Servidores orquestados con Coolify, administración de bases de datos y monitoreo.'
+        ]
       },
       en: {
-        role: 'Frontend Developer',
-        description:
-          'Designed and built a brand presentation landing page, introducing custom animations and optimizing the mobile experience to increase visitor retention.'
+        role: 'Full Stack Developer',
+        note: 'Part-time',
+        summary: 'Sole developer of the online store of a manga distributor in Colombia and Peru.',
+        highlights: [
+          'Custom Laravel and Vue e-commerce engine with a multi-region catalog.',
+          'Servers orchestrated with Coolify, database administration and monitoring.'
+        ]
       }
     }
   },
   {
-    id: 7,
+    id: 'tecnokids',
     company: 'Tecnokids',
-    companyUrl: '',
-    period: '2022',
-    technologies: ['PHP', 'Moodle', 'MariaDB', 'Next.js'],
+    start: 2022,
+    end: 2022,
+    projects: ['tecnokids'],
+    technologies: ['PHP', 'Moodle', 'MariaDB'],
     locales: {
       es: {
         role: 'Desarrollador Backend',
-        description:
-          'Extendí en PHP una plataforma de cursos para niños basada en Moodle: reportes de notas, progreso y reacciones a los videos, validación de proyectos y medición del tiempo dedicado a cada actividad.'
+        summary: 'Plataforma de cursos de electrónica y programación para niños, sobre Moodle.',
+        highlights: [
+          'Módulos en PHP para reportes de notas, progreso y reacciones a los videos.',
+          'Validación de proyectos, porcentaje de avance y tiempo por actividad.'
+        ]
       },
       en: {
         role: 'Backend Developer',
-        description:
-          'Extended a Moodle-based course platform for kids in PHP: reports for grades, progress and video reactions, project validation and tracking of the time spent on each activity.'
-      }
-    }
-  },
-  {
-    id: 6,
-    company: 'Mangalianza',
-    companyUrl: 'https://mangalianza.com/',
-    period: '2022',
-    currentActive: true,
-    technologies: [],
-    technologiesByYear: [
-      {
-        year: '2022',
-        technologies: ['Laravel', 'Vue.js', 'Tailwind CSS', 'Minio', 'MySql', 'Docker', 'Coolify']
-      },
-      {
-        year: '2026',
-        technologies: ['Nuxt', 'Tailwind CSS', 'SQLite', 'Cloudflare']
-      }
-    ],
-    locales: {
-      es: {
-        role: 'Desarrollador Fullstack',
-        description:
-          'Diseñé un motor de e-commerce personalizado con Laravel y Vue.js para la gestión de catálogos multiregión, automatizando el despliegue y la orquestación de servidores con Coolify y Docker.'
-      },
-      en: {
-        role: 'Fullstack Developer',
-        description:
-          'Engineered a custom Laravel/Vue.js e-commerce engine for multi-region catalog management, automating server orchestration and deployment using Coolify and Docker.'
+        summary: 'Electronics and programming course platform for kids, built on Moodle.',
+        highlights: [
+          'PHP modules for grade, progress and video reaction reports.',
+          'Project validation, progress percentage and time spent per activity.'
+        ]
       }
     }
   }
 ]
+
+export const education: Education = {
+  institution: 'Universidad Nacional de Colombia',
+  url: 'https://unal.edu.co',
+  year: 2025,
+  locales: {
+    es: { degree: 'Ingeniería Electrónica' },
+    en: { degree: 'B.S. in Electronic Engineering' }
+  }
+}

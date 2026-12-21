@@ -51,7 +51,10 @@ const detailUrl = projectPath(locale, project.slug)
           <div class="absolute inset-0 border border-border/40 rounded-lg z-10 pointer-events-none group-hover:border-primary/30 transition-colors duration-500"></div>
 
           {/* Screenshot container */}
-          <div class="relative bg-card/50 overflow-hidden rounded-lg">
+          <div
+            class="relative bg-card/50 overflow-hidden rounded-lg"
+            style={`view-transition-name: project-shot-${project.slug}`}
+          >
             {/* Desktop Screenshot */}
             <div class="hidden md:block aspect-16/10 relative">
               {project.screenshot && (
@@ -118,7 +121,10 @@ const detailUrl = projectPath(locale, project.slug)
           </span>
 
           {/* Title */}
-          <h3 class="text-2xl lg:text-3xl font-semibold text-foreground mb-2 group-hover:text-primary transition-colors duration-300">
+          <h3
+            class={`w-fit text-2xl lg:text-3xl font-semibold text-foreground mb-2 group-hover:text-primary transition-colors duration-300 ${isEven ? '' : 'lg:ml-auto'}`}
+            style={`view-transition-name: project-title-${project.slug}`}
+          >
             <a href={detailUrl}>{content.title}</a>
           </h3>
           <p class="text-xs font-mono text-muted-foreground mb-4">

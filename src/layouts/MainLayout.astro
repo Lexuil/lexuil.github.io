@@ -5,6 +5,7 @@ import '../styles/global.css'
 import StarField from '@components/star-field.astro'
 import Navigation from '@components/navigation.astro'
 import ThemeScript from '@components/theme-script.astro'
+import PageEffects from '@components/page-effects.astro'
 import type { Locales } from '@/types/locales'
 import { seoTexts } from '@/i18/seo'
 import { profile } from '@/assets/data/profile'
@@ -104,5 +105,6 @@ const personJsonLd = {
     <main class="relative z-10">
       <slot />
     </main>
+    <PageEffects />
   </body>
 </html>

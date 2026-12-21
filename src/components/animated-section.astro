@@ -11,7 +11,7 @@ const { class: classProp, className, delay = 0 } = Astro.props
 ---
 
 <div
-  class={cn('will-change-transform opacity-0 translate-y-8', classProp, className)}
+  class={cn('opacity-0 [transform:translateY(2rem)]', classProp, className)}
   data-animated-element
   data-delay={String(delay)}
 >
@@ -22,12 +22,18 @@ const { class: classProp, className, delay = 0 } = Astro.props
   import { animate } from 'motion/mini'
   import { inView } from 'motion'
 
+  // The start state is `transform` (not Tailwind's `translate` property) so this
+  // animation fully replaces it and nothing stays shifted afterwards.
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
   inView('[data-animated-element]', (element) => {
-    const delay = Number(element.getAttribute('data-delay') ?? '0') / 1000
-    animate(
-      element,
-      { opacity: 1, transform: 'translateY(0px)' },
-      { duration: 0.7, ease: 'easeOut', delay }
-    )
+    const el = element as HTMLElement
+    if (reduced) {
+      el.style.opacity = '1'
+      el.style.transform = 'none'
+      return
+    }
+    const delay = Number(el.getAttribute('data-delay') ?? '0') / 1000
+    animate(el, { opacity: 1, transform: 'none' }, { duration: 0.7, ease: [0.22, 1, 0.36, 1], delay })
   })
 </script>

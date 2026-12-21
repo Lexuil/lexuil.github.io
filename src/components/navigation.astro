@@ -25,7 +25,10 @@ const contactHref = '#contact'
 ---
 
 <div data-navigation-root data-home={isHome ? 'true' : 'false'}>
-  <nav data-navigation-bar class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
+  <nav
+    data-navigation-bar
+    class="fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 border-b border-transparent [view-transition-name:site-nav]"
+  >
     <div class="max-w-6xl mx-auto px-6 lg:px-12 py-5">
       <div class="flex items-center justify-between">
         <a
@@ -38,7 +41,7 @@ const contactHref = '#contact'
         </a>
 
         <div class="flex items-center gap-2">
-          <ul class="hidden lg:flex items-center gap-1">
+          <ul class="relative hidden lg:flex items-center gap-1" data-nav-list>
             {navItems.map((item, index) => (
               <li>
                 <a
@@ -51,13 +54,15 @@ const contactHref = '#contact'
                     {String(index + 1).padStart(2, '0')}.
                   </span>
                   {item.label}
-                  <span
-                    data-nav-underline
-                    class="absolute bottom-0 left-4 right-4 h-px bg-primary/50 opacity-0 transition-opacity duration-300"
-                  />
                 </a>
               </li>
             ))}
+            {/* One underline that slides to the active section */}
+            <span
+              data-nav-indicator
+              aria-hidden="true"
+              class="pointer-events-none absolute bottom-0 left-0 h-px w-0 bg-primary opacity-0 transition-[transform,width,opacity] duration-500 ease-out"
+            />
           </ul>
 
           <LanguageSwitcher locale={locale} />
@@ -112,12 +117,18 @@ const contactHref = '#contact'
         </div>
       </div>
     </div>
+    {/* Reading progress */}
+    <span
+      data-scroll-progress
+      aria-hidden="true"
+      class="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-linear-to-r from-primary/0 via-primary/70 to-primary"
+    ></span>
   </nav>
 
   <div
     id="mobile-navigation"
     data-mobile-menu
-    class="fixed inset-0 z-40 bg-background/95 backdrop-blur-xl lg:hidden transition-all duration-300 opacity-0 pointer-events-none"
+    class="group/menu fixed inset-0 z-40 bg-background/95 backdrop-blur-xl lg:hidden transition-all duration-300 opacity-0 pointer-events-none"
   >
     <div class="flex flex-col items-center justify-center h-full gap-8">
       {navItems.map((item, index) => (
@@ -125,7 +136,8 @@ const contactHref = '#contact'
           href={item.href}
           data-mobile-nav-link
           data-section={item.section}
-          class="text-2xl tracking-tight transition-colors text-muted-foreground"
+          style={`transition-delay: ${index * 50}ms`}
+          class="translate-y-3 text-2xl tracking-tight text-muted-foreground opacity-0 transition-[opacity,transform,color] duration-500 group-data-[open]/menu:translate-y-0 group-data-[open]/menu:opacity-100"
         >
           <span class="font-mono text-primary/50 text-sm mr-2">
             {String(index + 1).padStart(2, '0')}.
@@ -136,7 +148,8 @@ const contactHref = '#contact'
       <a
         href={contactHref}
         data-mobile-nav-link
-        class="mt-4 rounded-full border border-primary/40 px-6 py-2 text-lg text-primary"
+        style={`transition-delay: ${navItems.length * 50}ms`}
+        class="mt-4 translate-y-3 rounded-full border border-primary/40 px-6 py-2 text-lg text-primary opacity-0 transition-[opacity,transform] duration-500 group-data-[open]/menu:translate-y-0 group-data-[open]/menu:opacity-100"
       >
         {contactLabel}
       </a>
@@ -170,6 +183,7 @@ const contactHref = '#contact'
       isMobileMenuOpen = open
 
       if (mobileMenu) {
+        mobileMenu.toggleAttribute('data-open', open)
         mobileMenu.classList.toggle('opacity-100', open)
         mobileMenu.classList.toggle('pointer-events-auto', open)
         mobileMenu.classList.toggle('opacity-0', !open)
@@ -179,6 +193,8 @@ const contactHref = '#contact'
       openIcon?.classList.toggle('hidden', open)
       closeIcon?.classList.toggle('hidden', !open)
       menuButton?.setAttribute('aria-expanded', String(open))
+      // The page behind the open menu shouldn't scroll
+      document.documentElement.style.overflow = open ? 'hidden' : ''
     }
 
     const setActiveSection = (nextSection: string) => {
@@ -189,13 +205,10 @@ const contactHref = '#contact'
         const isActive = link.getAttribute('data-section') === activeSection
         link.classList.toggle('text-foreground', isActive)
         link.classList.toggle('text-muted-foreground', !isActive)
-
-        const underline = link.querySelector<HTMLElement>('[data-nav-underline]')
-        if (underline) {
-          underline.classList.toggle('opacity-100', isActive)
-          underline.classList.toggle('opacity-0', !isActive)
-        }
+        if (isActive) link.setAttribute('aria-current', 'location')
+        else link.removeAttribute('aria-current')
       }
+      moveIndicator()
 
       for (const link of mobileLinks) {
         if (!link.dataset.section) continue
@@ -205,14 +218,30 @@ const contactHref = '#contact'
       }
     }
 
+    const indicator = root.querySelector<HTMLElement>('[data-nav-indicator]')
+    const progress = root.querySelector<HTMLElement>('[data-scroll-progress]')
+
+    function moveIndicator() {
+      const link = desktopLinks.find((l) => l.getAttribute('data-section') === activeSection)
+      if (!indicator || !link || link.offsetWidth === 0) return
+      // Under the label, without the padding
+      indicator.style.width = `${link.offsetWidth - 32}px`
+      indicator.style.transform = `translateX(${link.offsetLeft + 16}px)`
+      indicator.style.opacity = '1'
+    }
+
     const updateScrolledState = () => {
       if (!navBar) return
 
       const isScrolled = window.scrollY > 50
       navBar.classList.toggle('bg-background/60', isScrolled)
       navBar.classList.toggle('backdrop-blur-xl', isScrolled)
-      navBar.classList.toggle('border-b', isScrolled)
       navBar.classList.toggle('border-border/50', isScrolled)
+
+      if (progress) {
+        const max = document.documentElement.scrollHeight - window.innerHeight
+        progress.style.transform = `scaleX(${max > 0 ? Math.min(window.scrollY / max, 1) : 0})`
+      }
     }
 
     const detectActiveSection = () => {
@@ -262,21 +291,35 @@ const contactHref = '#contact'
       if (window.innerWidth >= 1024 && isMobileMenuOpen) {
         setMobileMenuOpen(false)
       }
+      moveIndicator()
     }
 
     // Only the home page has the sections to highlight
     const isHome = root.dataset.home === 'true'
     if (isHome) setActiveSection('about')
+    // A project page belongs to the projects section
+    else if (/\/projects\//.test(location.pathname)) setActiveSection('projects')
     handleScroll()
 
     root.addEventListener('click', handleRootClick)
-    window.addEventListener('scroll', handleScroll, { passive: true })
+    let ticking = false
+    const onScroll = () => {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(() => {
+        handleScroll()
+        ticking = false
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    // Fonts change the link widths: place the indicator again once they load
+    document.fonts?.ready.then(moveIndicator)
     window.addEventListener('keydown', handleKeydown)
     window.addEventListener('resize', handleResize)
 
     const cleanup = () => {
       root.removeEventListener('click', handleRootClick)
-      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('keydown', handleKeydown)
       window.removeEventListener('resize', handleResize)
     }

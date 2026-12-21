@@ -68,7 +68,7 @@ export const techIcons: Record<string, { icon: string; color: `#${string}` | typ
 
   // Databases
   PostgreSQL: { icon: 'simple-icons:postgresql', color: '#4169E1' },
-  SQLite: { icon: 'simple-icons:sqlite', color: '#003B57' },
+  SQLite: { icon: 'simple-icons:sqlite', color: '#3D8FC6' },
   MySql: { icon: 'simple-icons:mysql', color: '#4479A1' },
   MariaDB: { icon: 'simple-icons:mariadb', color: '#C0765A' },
   MongoDB: { icon: 'simple-icons:mongodb', color: '#47A248' },

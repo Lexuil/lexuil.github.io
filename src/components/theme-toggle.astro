@@ -1,0 +1,81 @@
+---
+import { Icon } from 'astro-icon/components'
+import { cn } from '@/lib/utils'
+import type { Locales } from '@/types/locales'
+import { sectionTexts } from '@/i18/sections'
+
+interface Props {
+  locale: Locales
+  class?: string
+}
+
+const { locale, class: className } = Astro.props
+const { toLight, toDark } = sectionTexts[locale].themeToggle
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  data-label-to-light={toLight}
+  data-label-to-dark={toDark}
+  aria-label={toDark}
+  title={toDark}
+  class={cn(
+    'relative inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors duration-300 hover:text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+    className
+  )}
+>
+  {/* Shows the theme you will switch to */}
+  <Icon
+    name="lucide:moon"
+    aria-hidden="true"
+    class="size-4 transition-transform duration-500 rotate-0 scale-100 dark:-rotate-90 dark:scale-0"
+  />
+  <Icon
+    name="lucide:sun"
+    aria-hidden="true"
+    class="absolute size-4 transition-transform duration-500 rotate-90 scale-0 dark:rotate-0 dark:scale-100"
+  />
+</button>
+
+<script>
+  const STORAGE_KEY = 'theme'
+  const media = window.matchMedia('(prefers-color-scheme: dark)')
+
+  const isDark = () => document.documentElement.classList.contains('dark')
+
+  const syncLabels = () => {
+    const dark = isDark()
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
+      const label = (dark ? button.dataset.labelToLight : button.dataset.labelToDark) ?? ''
+      button.setAttribute('aria-label', label)
+      button.title = label
+    }
+  }
+
+  const setTheme = (theme: 'light' | 'dark') => {
+    const systemTheme = media.matches ? 'dark' : 'light'
+    try {
+      // Matching the system again means "follow the system" from now on.
+      if (theme === systemTheme) localStorage.removeItem(STORAGE_KEY)
+      else localStorage.setItem(STORAGE_KEY, theme)
+    } catch {
+      // Storage unavailable (private mode): the choice lasts for this page only.
+    }
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    document.documentElement.dataset.theme = theme
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null
+    if (!target?.closest('[data-theme-toggle]')) return
+    setTheme(isDark() ? 'light' : 'dark')
+  })
+
+  // Keep labels right whether the theme changed by click, system or another tab.
+  new MutationObserver(syncLabels).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class']
+  })
+  syncLabels()
+</script>

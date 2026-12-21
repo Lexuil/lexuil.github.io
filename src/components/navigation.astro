@@ -1,6 +1,7 @@
 ---
 import type { Locales } from '@/types/locales'
 import { sectionTexts } from '@/i18/sections'
+import ThemeToggle from '@components/theme-toggle.astro'
 
 interface Props {
   locale: Locales
@@ -24,9 +25,9 @@ const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
           <span class="font-mono text-primary/60 ml-1">{'/>'}</span>
         </a>
 
-        <ul class="hidden md:flex items-center gap-1">
-          {
-            navItems.map((item, index) => (
+        <div class="flex items-center gap-2">
+          <ul class="hidden md:flex items-center gap-1">
+            {navItems.map((item, index) => (
               <li>
                 <a
                   href={item.href}
@@ -44,50 +45,52 @@ const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
                   />
                 </a>
               </li>
-            ))
-          }
-        </ul>
+            ))}
+          </ul>
 
-        <button
-          data-menu-button
-          type="button"
-          class="md:hidden p-2 -m-2 text-muted-foreground hover:text-foreground transition-colors"
-          aria-label={toggleMenuAriaLabel}
-          aria-controls="mobile-navigation"
-          aria-expanded="false"
-        >
-          <svg
-            data-menu-open-icon
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="w-5 h-5"
-            aria-hidden="true"
+          <ThemeToggle locale={locale} />
+
+          <button
+            data-menu-button
+            type="button"
+            class="md:hidden p-2 text-muted-foreground hover:text-foreground transition-colors"
+            aria-label={toggleMenuAriaLabel}
+            aria-controls="mobile-navigation"
+            aria-expanded="false"
           >
-            <line x1="4" x2="20" y1="12" y2="12"></line>
-            <line x1="4" x2="20" y1="6" y2="6"></line>
-            <line x1="4" x2="20" y1="18" y2="18"></line>
-          </svg>
-          <svg
-            data-menu-close-icon
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="w-5 h-5 hidden"
-            aria-hidden="true"
-          >
-            <path d="M18 6 6 18"></path>
-            <path d="m6 6 12 12"></path>
-          </svg>
-        </button>
+            <svg
+              data-menu-open-icon
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="w-5 h-5"
+              aria-hidden="true"
+            >
+              <line x1="4" x2="20" y1="12" y2="12"></line>
+              <line x1="4" x2="20" y1="6" y2="6"></line>
+              <line x1="4" x2="20" y1="18" y2="18"></line>
+            </svg>
+            <svg
+              data-menu-close-icon
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="w-5 h-5 hidden"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
   </nav>
@@ -98,21 +101,19 @@ const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
     class="fixed inset-0 z-40 bg-background/95 backdrop-blur-xl md:hidden transition-all duration-300 opacity-0 pointer-events-none"
   >
     <div class="flex flex-col items-center justify-center h-full gap-8">
-      {
-        navItems.map((item, index) => (
-          <a
-            href={item.href}
-            data-mobile-nav-link
-            data-section={item.href.slice(1)}
-            class="text-2xl tracking-tight transition-colors text-muted-foreground"
-          >
-            <span class="font-mono text-primary/50 text-sm mr-2">
-              {String(index + 1).padStart(2, '0')}.
-            </span>
-            {item.label}
-          </a>
-        ))
-      }
+      {navItems.map((item, index) => (
+        <a
+          href={item.href}
+          data-mobile-nav-link
+          data-section={item.href.slice(1)}
+          class="text-2xl tracking-tight transition-colors text-muted-foreground"
+        >
+          <span class="font-mono text-primary/50 text-sm mr-2">
+            {String(index + 1).padStart(2, '0')}.
+          </span>
+          {item.label}
+        </a>
+      ))}
     </div>
   </div>
 </div>

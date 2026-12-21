@@ -20,6 +20,10 @@ type SectionTexts = {
     items: NavItem[]
     toggleMenuAriaLabel: string
   }
+  themeToggle: {
+    toLight: string
+    toDark: string
+  }
   sectionHeadings: {
     experience: string
     projects: string
@@ -67,6 +71,10 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
       ],
       toggleMenuAriaLabel: 'Toggle menu'
     },
+    themeToggle: {
+      toLight: 'Switch to light theme',
+      toDark: 'Switch to dark theme'
+    },
     sectionHeadings: {
       experience: 'Experience',
       projects: 'Selected Work',
@@ -112,6 +120,10 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
         { label: 'Habilidades', href: '#skills' }
       ],
       toggleMenuAriaLabel: 'Alternar menú'
+    },
+    themeToggle: {
+      toLight: 'Cambiar a tema claro',
+      toDark: 'Cambiar a tema oscuro'
     },
     sectionHeadings: {
       experience: 'Experiencia',

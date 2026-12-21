@@ -4,6 +4,7 @@ import '../styles/global.css'
 
 import StarField from '@components/star-field.astro'
 import Navigation from '@components/navigation.astro'
+import ThemeScript from '@components/theme-script.astro'
 import type { Locales } from '@/types/locales'
 import { seoTexts } from '@/i18/seo'
 
@@ -23,8 +24,12 @@ const seo = seoTexts[locale]
     <meta property="og:description" content={seo.description} />
     <meta name="twitter:title" content={seo.title} />
     <meta name="twitter:description" content={seo.description} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f8f9fc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#05070b" media="(prefers-color-scheme: dark)" />
+    <ThemeScript />
   </head>
-  <body class="bg-black text-white">
+  <body class="bg-background text-foreground transition-colors duration-500">
     <StarField />
     <Navigation locale={locale} />
     <main class="relative z-10">

@@ -5,7 +5,7 @@ export const experience: Experience[] = [
   {
     id: 'biosuministros',
     company: 'Biosuministros',
-    start: 2025,
+    start: 2024,
     end: 2025,
     projects: ['biosuministros'],
     technologies: ['Nuxt', 'Cloudflare', 'Shopify'],

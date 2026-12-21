@@ -219,6 +219,63 @@ export const projects: Project[] = [
     }
   },
   {
+    slug: 'ktech',
+    category: 'client',
+    status: 'in-development',
+    period: '2026',
+    technologies: [
+      'Nuxt',
+      'Vue.js',
+      'TypeScript',
+      'Tailwind CSS',
+      'PostgreSQL',
+      'Drizzle',
+      'Better Auth',
+      'Zod',
+      'S3',
+      'Vitest',
+      'Vercel'
+    ],
+    links: { live: 'https://ktech.agency' },
+    screenshot: { desktop: img('ktech/hero'), mobile: img('ktech/mobile') },
+    gallery: [
+      shot(
+        'ktech/electronics',
+        'Electrónica automotriz: la especialidad del taller',
+        "Automotive electronics: the workshop's specialty"
+      ),
+      shot(
+        'ktech/workshop',
+        'Mantenimiento y mecánica general',
+        'Maintenance and general mechanics'
+      ),
+      shot(
+        'ktech/process',
+        'Cómo trabaja el taller, de la cita a la entrega',
+        'How the workshop works, from booking to delivery'
+      ),
+      shot(
+        'ktech/booking',
+        'Solicitud de cita desde la página, que llega al CRM',
+        'Booking request from the website, which lands in the CRM'
+      )
+    ],
+    locales: {
+      es: {
+        title: 'KTECH Motor Agency',
+        role: 'Desarrollador Full Stack',
+        description:
+          'Sitio y CRM para un taller especializado en electrónica automotriz en Bogotá: citas desde la página, clientes y vehículos, cotizaciones y órdenes de servicio con firma del cliente que se generan en PDF.'
+      },
+      en: {
+        title: 'KTECH Motor Agency',
+        role: 'Full Stack Developer',
+        description:
+          'Website and CRM for an automotive electronics workshop in Bogotá: online booking, customers and vehicles, quotes, and signed service orders generated as PDFs.'
+      }
+    }
+  },
+  {
     slug: 'sat-ecci',
     category: 'institutional',
     status: 'in-development',

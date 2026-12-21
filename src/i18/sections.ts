@@ -1,4 +1,5 @@
 import type { Locales } from '@/types/locales'
+import type { ProjectCategory, ProjectStatus } from '@/types/project'
 
 type NavItem = {
   label: string
@@ -36,12 +37,22 @@ type SectionTexts = {
   projectCard: {
     viewProject: string
     featuredProject: string
-    code: string
-    live: string
+    moreProjects: string
+    all: string
+    filterAriaLabel: string
+    privateCode: string
+    categories: Record<ProjectCategory, string>
+    status: Record<ProjectStatus, string>
+    links: {
+      code: string
+      live: string
+      docs: string
+      npm: string
+      whatsapp: string
+    }
     screenshotAlt: (title: string) => string
     mobileScreenshotAlt: (title: string) => string
-    githubAriaLabel: (title: string) => string
-    liveDemoAriaLabel: (title: string) => string
+    linkAriaLabel: (link: string, title: string) => string
   }
   footer: {
     title: string
@@ -87,12 +98,31 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
     projectCard: {
       viewProject: 'View Project',
       featuredProject: 'FEATURED PROJECT',
-      code: 'Code',
-      live: 'Live',
+      moreProjects: 'More projects',
+      all: 'All',
+      filterAriaLabel: 'Filter projects by category',
+      privateCode: 'Private code',
+      categories: {
+        'open-source': 'Open source',
+        personal: 'Personal',
+        client: 'Client',
+        institutional: 'Institutional'
+      },
+      status: {
+        live: 'Active',
+        'in-development': 'In development',
+        offline: 'Offline'
+      },
+      links: {
+        code: 'Code',
+        live: 'Live',
+        docs: 'Docs',
+        npm: 'npm',
+        whatsapp: 'WhatsApp'
+      },
       screenshotAlt: (title) => `${title} screenshot`,
       mobileScreenshotAlt: (title) => `${title} mobile screenshot`,
-      githubAriaLabel: (title) => `GitHub repository for ${title}`,
-      liveDemoAriaLabel: (title) => `Live demo for ${title}`
+      linkAriaLabel: (link, title) => `${link}: ${title}`
     },
     footer: {
       title: "Let's work together",
@@ -137,12 +167,31 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
     projectCard: {
       viewProject: 'Ver proyecto',
       featuredProject: 'PROYECTO DESTACADO',
-      code: 'Código',
-      live: 'Demo',
+      moreProjects: 'Más proyectos',
+      all: 'Todos',
+      filterAriaLabel: 'Filtrar proyectos por categoría',
+      privateCode: 'Código privado',
+      categories: {
+        'open-source': 'Open source',
+        personal: 'Personal',
+        client: 'Cliente',
+        institutional: 'Institucional'
+      },
+      status: {
+        live: 'Activo',
+        'in-development': 'En desarrollo',
+        offline: 'Fuera de línea'
+      },
+      links: {
+        code: 'Código',
+        live: 'Demo',
+        docs: 'Docs',
+        npm: 'npm',
+        whatsapp: 'WhatsApp'
+      },
       screenshotAlt: (title) => `captura de ${title}`,
       mobileScreenshotAlt: (title) => `captura móvil de ${title}`,
-      githubAriaLabel: (title) => `Repositorio en GitHub de ${title}`,
-      liveDemoAriaLabel: (title) => `Demo en vivo de ${title}`
+      linkAriaLabel: (link, title) => `${link}: ${title}`
     },
     footer: {
       title: 'Trabajemos juntos',

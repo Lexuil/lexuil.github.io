@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets'
+import { cn } from '@/lib/utils'
+import type { ProjectScreenshot } from '@/types/project'
+
+interface Props {
+  screenshot: ProjectScreenshot
+  alt: string
+  sizes: string
+  class?: string
+  /** Use eager loading for images above the fold */
+  loading?: 'eager' | 'lazy'
+}
+
+const { screenshot, alt, sizes, class: className, loading = 'lazy' } = Astro.props
+const widths = [480, 720, 1080, 1440]
+---
+
+{/* When a light variant exists, each image only shows in its own theme */}
+<Image
+  src={screenshot.desktop}
+  alt={alt}
+  sizes={sizes}
+  widths={widths}
+  loading={loading}
+  class={cn(className, screenshot.desktopLight && 'hidden dark:block')}
+/>
+{screenshot.desktopLight && (
+  <Image
+    src={screenshot.desktopLight}
+    alt={alt}
+    sizes={sizes}
+    widths={widths}
+    loading={loading}
+    class={cn(className, 'dark:hidden')}
+  />
+)}

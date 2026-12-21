@@ -8,8 +8,26 @@ import ThemeScript from '@components/theme-script.astro'
 import type { Locales } from '@/types/locales'
 import { seoTexts } from '@/i18/seo'
 
+interface Props {
+  /** Page title; defaults to the site title */
+  title?: string
+  description?: string
+  /** Absolute or root-relative URL of the social preview image */
+  image?: string
+  /** Home page: navigation links scroll to sections instead of going back home */
+  isHome?: boolean
+}
+
 const locale = Astro.currentLocale as Locales
-const seo = seoTexts[locale]
+const defaults = seoTexts[locale]
+const {
+  title = defaults.title,
+  description = defaults.description,
+  image,
+  isHome = false
+} = Astro.props
+const seo = { title, description }
+const imageUrl = image ? new URL(image, Astro.site ?? Astro.url).href : undefined
 ---
 
 <html lang={locale}>
@@ -24,6 +42,8 @@ const seo = seoTexts[locale]
     <meta property="og:description" content={seo.description} />
     <meta name="twitter:title" content={seo.title} />
     <meta name="twitter:description" content={seo.description} />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    {imageUrl && <meta name="twitter:card" content="summary_large_image" />}
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f8f9fc" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#05070b" media="(prefers-color-scheme: dark)" />
@@ -31,7 +51,7 @@ const seo = seoTexts[locale]
   </head>
   <body class="bg-background text-foreground transition-colors duration-500">
     <StarField />
-    <Navigation locale={locale} />
+    <Navigation locale={locale} isHome={isHome} />
     <main class="relative z-10">
       <slot />
     </main>

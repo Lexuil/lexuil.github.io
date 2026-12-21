@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { sectionTexts } from '@/i18/sections'
 import type { Locales } from '@/types/locales'
 import type { Project, ProjectCategory, ProjectStatus } from '@/types/project'
+import { projectPath } from '@/lib/i18n'
 
 interface Props {
   project: Project
@@ -38,7 +39,7 @@ const statusStyles: Record<ProjectStatus, string> = {
 <article
   data-project-tile
   data-category={project.category}
-  class="group flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card/70 backdrop-blur-sm transition-colors duration-300 hover:border-primary/40"
+  class="group relative flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card/70 backdrop-blur-sm transition-colors duration-300 hover:border-primary/40"
 >
   {/* Preview */}
   <div class="relative aspect-16/10 overflow-hidden border-b border-border/60 bg-secondary/40">
@@ -79,7 +80,13 @@ const statusStyles: Record<ProjectStatus, string> = {
     </div>
 
     <h4 class="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
-      {content.title}
+      {/* Stretched link: the whole card opens the project page; ProjectLinks sit above it */}
+      <a
+        href={projectPath(locale, project.slug)}
+        class="after:absolute after:inset-0 focus-visible:outline-none after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-ring"
+      >
+        {content.title}
+      </a>
     </h4>
     <p class="mb-3 text-xs font-mono text-muted-foreground">{content.role}</p>
     <p class="mb-5 text-sm leading-relaxed text-muted-foreground">{content.description}</p>

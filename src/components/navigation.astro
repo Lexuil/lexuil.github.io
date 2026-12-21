@@ -2,22 +2,30 @@
 import type { Locales } from '@/types/locales'
 import { sectionTexts } from '@/i18/sections'
 import ThemeToggle from '@components/theme-toggle.astro'
+import { localePath } from '@/lib/i18n'
 
 interface Props {
   locale: Locales
+  /** On other pages, section links go back to the home page */
+  isHome?: boolean
 }
 
-const { locale } = Astro.props
-const navItems = sectionTexts[locale].navigation.items
+const { locale, isHome = false } = Astro.props
+const home = isHome ? '' : localePath(locale)
+const navItems = sectionTexts[locale].navigation.items.map((item) => ({
+  ...item,
+  section: item.href.slice(1),
+  href: `${home}${item.href}`
+}))
 const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
 ---
 
-<div data-navigation-root>
+<div data-navigation-root data-home={isHome ? 'true' : 'false'}>
   <nav data-navigation-bar class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
     <div class="max-w-6xl mx-auto px-6 lg:px-12 py-5">
       <div class="flex items-center justify-between">
         <a
-          href="#about"
+          href={`${home}#about`}
           class="text-foreground font-medium text-sm tracking-tight hover:text-primary transition-colors"
         >
           <span class="font-mono text-primary/60 mr-1">{'<'}</span>
@@ -32,7 +40,7 @@ const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
                 <a
                   href={item.href}
                   data-nav-link
-                  data-section={item.href.slice(1)}
+                  data-section={item.section}
                   class="relative px-4 py-2 text-xs tracking-[0.15em] uppercase transition-colors duration-300 text-muted-foreground hover:text-foreground"
                 >
                   <span class="font-mono text-primary/50 mr-1.5">
@@ -105,7 +113,7 @@ const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
         <a
           href={item.href}
           data-mobile-nav-link
-          data-section={item.href.slice(1)}
+          data-section={item.section}
           class="text-2xl tracking-tight transition-colors text-muted-foreground"
         >
           <span class="font-mono text-primary/50 text-sm mr-2">
@@ -208,7 +216,7 @@ const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
 
     const handleScroll = () => {
       updateScrolledState()
-      detectActiveSection()
+      if (root.dataset.home === 'true') detectActiveSection()
     }
 
     const handleRootClick = (event: MouseEvent) => {
@@ -237,7 +245,9 @@ const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
       }
     }
 
-    setActiveSection('about')
+    // Only the home page has the sections to highlight
+    const isHome = root.dataset.home === 'true'
+    if (isHome) setActiveSection('about')
     handleScroll()
 
     root.addEventListener('click', handleRootClick)

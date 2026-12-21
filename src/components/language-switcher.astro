@@ -27,14 +27,14 @@ const options: Locales[] = ['es', 'en']
   aria-label={texts.switchTo[target]}
   title={texts.switchTo[target]}
   class={cn(
-    'group relative inline-grid h-8 w-18 grid-cols-2 items-center rounded-full border border-border/70 bg-secondary/60 p-0.5 font-mono text-[11px] font-medium transition-colors hover:border-primary/40',
+    'group relative inline-grid h-8 w-18 grid-cols-2 items-center rounded-full border border-border/70 bg-secondary/40 p-0.5 font-mono text-[11px] font-medium transition-colors hover:border-primary/40',
     className
   )}
 >
   <span
     aria-hidden="true"
     class={cn(
-      'absolute top-0.5 bottom-0.5 w-[calc(50%-2px)] rounded-full bg-background shadow-sm ring-1 ring-border/60 transition-transform duration-300 ease-out [view-transition-name:lang-thumb]',
+      'absolute top-0.5 bottom-0.5 w-[calc(50%-2px)] rounded-full bg-primary shadow-sm shadow-primary/30 transition-transform duration-300 ease-out [view-transition-name:lang-thumb]',
       locale === 'es' ? 'left-0.5' : 'left-1/2'
     )}
     data-language-thumb
@@ -46,7 +46,9 @@ const options: Locales[] = ['es', 'en']
         aria-hidden="true"
         class={cn(
           'text-center uppercase transition-colors',
-          option === locale ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground'
+          option === locale
+            ? 'font-semibold text-primary-foreground'
+            : 'text-muted-foreground/70 group-hover:text-foreground'
         )}
       >
         {option}

@@ -12,6 +12,7 @@ type SectionTexts = {
     downloadCv: string
     available: string
     contactCta: string
+    seeProjects: string
     stats: { value: string; label: string }[]
     socialAriaLabels: {
       downloadCv: string
@@ -126,6 +127,7 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
       downloadCv: 'Download CV',
       available: 'Available for new projects',
       contactCta: "Let's talk",
+      seeProjects: 'See projects',
       stats: [
         { value: '3+', label: 'years building production software' },
         { value: '16k+', label: 'chatbot conversations a month' },
@@ -141,8 +143,8 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
     navigation: {
       items: [
         { label: 'About', href: '#about' },
-        { label: 'Experience', href: '#experience' },
         { label: 'Projects', href: '#projects' },
+        { label: 'Experience', href: '#experience' },
         { label: 'Services', href: '#services' },
         { label: 'Technologies', href: '#skills' }
       ],
@@ -184,7 +186,7 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
       present: 'Present',
       activeStatus: 'Current',
       intro:
-        'Companies and teams I have worked with. What I built for each one has its own page in the projects below.',
+        'Companies and teams I have worked with. What I built for each one has its own page in the projects above.',
       overviewLabel: 'Experience by year',
       projects: 'Projects',
       education: 'Education',
@@ -262,6 +264,7 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
       downloadCv: 'Descargar CV',
       available: 'Disponible para nuevos proyectos',
       contactCta: 'Hablemos',
+      seeProjects: 'Ver proyectos',
       stats: [
         { value: '3+', label: 'años construyendo software en producción' },
         { value: '16k+', label: 'conversaciones de chatbot al mes' },
@@ -277,8 +280,8 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
     navigation: {
       items: [
         { label: 'Acerca', href: '#about' },
-        { label: 'Experiencia', href: '#experience' },
         { label: 'Proyectos', href: '#projects' },
+        { label: 'Experiencia', href: '#experience' },
         { label: 'Servicios', href: '#services' },
         { label: 'Tecnologías', href: '#skills' }
       ],
@@ -319,7 +322,7 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
       present: 'Hoy',
       activeStatus: 'Actual',
       intro:
-        'Empresas y equipos con los que he trabajado. Lo que construí para cada uno tiene su propia página en los proyectos de abajo.',
+        'Empresas y equipos con los que he trabajado. Lo que construí para cada uno tiene su propia página en los proyectos de arriba.',
       overviewLabel: 'Experiencia por año',
       projects: 'Proyectos',
       education: 'Educación',

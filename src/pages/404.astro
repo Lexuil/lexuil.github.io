@@ -1,0 +1,44 @@
+---
+import { Icon } from 'astro-icon/components'
+import MainLayout from '@layouts/MainLayout.astro'
+import { sectionTexts } from '@/i18/sections'
+import { localePath } from '@/lib/i18n'
+import type { Locales } from '@/types/locales'
+
+// GitHub Pages serves this one page for every missing URL, so it speaks both languages
+const blocks = (['en', 'es'] as Locales[]).map((locale) => ({
+  locale,
+  texts: sectionTexts[locale].notFound,
+  home: localePath(locale)
+}))
+---
+
+<MainLayout title="404 | Oscar Umaña" description={sectionTexts.en.notFound.description}>
+  <section class="flex min-h-screen items-center justify-center px-6 py-32">
+    <div class="max-w-xl text-center">
+      <p class="mb-6 font-mono text-7xl font-bold text-primary/30 lg:text-9xl">404</p>
+      {blocks.map(({ locale, texts, home }, index) => (
+        <div lang={locale} class={index > 0 ? 'mt-12 border-t border-border/60 pt-12' : ''}>
+          <h1 class="mb-3 text-2xl font-semibold text-foreground lg:text-3xl">{texts.title}</h1>
+          <p class="mb-8 text-muted-foreground">{texts.description}</p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <a
+              href={home}
+              class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+            >
+              <Icon name="lucide:house" class="size-4" aria-hidden="true" />
+              {texts.backHome}
+            </a>
+            <a
+              href={`${home}#projects`}
+              class="inline-flex items-center gap-2 rounded-md border border-border/70 bg-card/80 px-4 py-2 text-sm text-foreground hover:border-primary/40"
+            >
+              {texts.seeProjects}
+              <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</MainLayout>

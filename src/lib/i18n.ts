@@ -9,3 +9,11 @@ export const localePath = (locale: Locales, path = '/') =>
 
 export const projectPath = (locale: Locales, slug: string) =>
   localePath(locale, `/projects/${slug}/`)
+
+export const locales: Locales[] = ['en', 'es']
+
+/** Same page in another locale, e.g. ('/es/projects/x/', 'en') → '/projects/x/' */
+export const alternatePath = (pathname: string, target: Locales) => {
+  const withoutLocale = pathname.replace(/^\/(es)(?=\/|$)/, '') || '/'
+  return localePath(target, withoutLocale)
+}

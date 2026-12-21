@@ -10,6 +10,9 @@ type SectionTexts = {
   hero: {
     greeting: string
     downloadCv: string
+    available: string
+    contactCta: string
+    stats: { value: string; label: string }[]
     socialAriaLabels: {
       downloadCv: string
       github: string
@@ -19,7 +22,13 @@ type SectionTexts = {
   }
   navigation: {
     items: NavItem[]
+    contact: string
     toggleMenuAriaLabel: string
+  }
+  languageSwitcher: {
+    label: string
+    names: Record<Locales, string>
+    switchTo: Record<Locales, string>
   }
   themeToggle: {
     toLight: string
@@ -28,7 +37,12 @@ type SectionTexts = {
   sectionHeadings: {
     experience: string
     projects: string
+    services: string
     skills: string
+  }
+  services: {
+    intro: string
+    proof: string
   }
   experienceItem: {
     present: string
@@ -76,7 +90,18 @@ type SectionTexts = {
   footer: {
     title: string
     description: string
+    emailMe: string
+    copyEmail: string
+    copied: string
+    downloadCv: string
+    location: string
     builtWithAstro: string
+  }
+  notFound: {
+    title: string
+    description: string
+    backHome: string
+    seeProjects: string
   }
 }
 
@@ -85,6 +110,13 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
     hero: {
       greeting: 'Hi, I am',
       downloadCv: 'Download CV',
+      available: 'Available for new projects',
+      contactCta: "Let's talk",
+      stats: [
+        { value: '3+', label: 'years building production software' },
+        { value: '16k+', label: 'chatbot conversations a month' },
+        { value: '1', label: 'open source library on npm' }
+      ],
       socialAriaLabels: {
         downloadCv: 'Download CV (PDF)',
         github: 'GitHub',
@@ -97,9 +129,16 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
         { label: 'About', href: '#about' },
         { label: 'Experience', href: '#experience' },
         { label: 'Projects', href: '#projects' },
+        { label: 'Services', href: '#services' },
         { label: 'Skills', href: '#skills' }
       ],
+      contact: 'Contact',
       toggleMenuAriaLabel: 'Toggle menu'
+    },
+    languageSwitcher: {
+      label: 'Language',
+      names: { en: 'English', es: 'Español' },
+      switchTo: { en: 'Read in English', es: 'Leer en español' }
     },
     themeToggle: {
       toLight: 'Switch to light theme',
@@ -108,7 +147,13 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
     sectionHeadings: {
       experience: 'Experience',
       projects: 'Selected Work',
+      services: 'How I can help',
       skills: 'Technologies'
+    },
+    services: {
+      intro:
+        'From the first idea to production: I design the architecture, build the product and keep it running. These are the kinds of projects where I add the most value.',
+      proof: 'See it in'
     },
     experienceItem: {
       present: 'Present',
@@ -165,14 +210,32 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
     footer: {
       title: "Let's work together",
       description:
-        "I'm currently open to new opportunities. Whether you have a project in mind or just want to connect, feel free to reach out.",
+        "I'm currently open to new opportunities, full time or freelance. Tell me about your project or your team and I'll get back to you.",
+      emailMe: 'Email me',
+      copyEmail: 'Copy email address',
+      copied: 'Copied',
+      downloadCv: 'Download CV',
+      location: 'Bogotá, Colombia · UTC−5 · Remote',
       builtWithAstro: 'Built with Astro 🚀'
+    },
+    notFound: {
+      title: 'Page not found',
+      description: "This page doesn't exist or was moved. The projects are still here.",
+      backHome: 'Back home',
+      seeProjects: 'See projects'
     }
   },
   es: {
     hero: {
       greeting: 'Hola, soy',
       downloadCv: 'Descargar CV',
+      available: 'Disponible para nuevos proyectos',
+      contactCta: 'Hablemos',
+      stats: [
+        { value: '3+', label: 'años construyendo software en producción' },
+        { value: '16k+', label: 'conversaciones de chatbot al mes' },
+        { value: '1', label: 'librería open source en npm' }
+      ],
       socialAriaLabels: {
         downloadCv: 'Descargar CV (PDF)',
         github: 'GitHub',
@@ -185,9 +248,16 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
         { label: 'Acerca', href: '#about' },
         { label: 'Experiencia', href: '#experience' },
         { label: 'Proyectos', href: '#projects' },
+        { label: 'Servicios', href: '#services' },
         { label: 'Habilidades', href: '#skills' }
       ],
+      contact: 'Contacto',
       toggleMenuAriaLabel: 'Alternar menú'
+    },
+    languageSwitcher: {
+      label: 'Idioma',
+      names: { en: 'English', es: 'Español' },
+      switchTo: { en: 'Read in English', es: 'Leer en español' }
     },
     themeToggle: {
       toLight: 'Cambiar a tema claro',
@@ -196,7 +266,13 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
     sectionHeadings: {
       experience: 'Experiencia',
       projects: 'Proyectos destacados',
+      services: 'Cómo puedo ayudarte',
       skills: 'Tecnologías'
+    },
+    services: {
+      intro:
+        'De la idea a producción: diseño la arquitectura, construyo el producto y lo mantengo funcionando. Estos son los proyectos en los que más valor aporto.',
+      proof: 'Míralo en'
     },
     experienceItem: {
       present: 'Actualidad',
@@ -253,8 +329,19 @@ export const sectionTexts: Record<Locales, SectionTexts> = {
     footer: {
       title: 'Trabajemos juntos',
       description:
-        'Ahora mismo estoy abierto a nuevas oportunidades. Si tienes un proyecto en mente o simplemente quieres conectar, escríbeme con confianza.',
+        'Estoy abierto a nuevas oportunidades, de tiempo completo o freelance. Cuéntame de tu proyecto o de tu equipo y te respondo.',
+      emailMe: 'Escríbeme',
+      copyEmail: 'Copiar correo',
+      copied: 'Copiado',
+      downloadCv: 'Descargar CV',
+      location: 'Bogotá, Colombia · UTC−5 · Remoto',
       builtWithAstro: 'Hecho con Astro 🚀'
+    },
+    notFound: {
+      title: 'Página no encontrada',
+      description: 'Esta página no existe o cambió de lugar. Los proyectos siguen aquí.',
+      backHome: 'Volver al inicio',
+      seeProjects: 'Ver proyectos'
     }
   }
 }

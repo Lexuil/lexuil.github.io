@@ -1,0 +1,46 @@
+---
+import { alternatePath, locales } from '@/lib/i18n'
+import { sectionTexts } from '@/i18/sections'
+import type { Locales } from '@/types/locales'
+
+interface Props {
+  locale: Locales
+}
+
+const { locale } = Astro.props
+const texts = sectionTexts[locale].languageSwitcher
+---
+
+{/* Link to the same page in each other language; the hash is kept by the script below */}
+<div class="flex items-center font-mono text-xs" role="group" aria-label={texts.label}>
+  {locales.map((target) =>
+    target === locale ? (
+      <span
+        class="rounded-full bg-primary/10 px-2.5 py-1.5 text-primary"
+        aria-current="true"
+        title={texts.names[target]}
+      >
+        {target.toUpperCase()}
+      </span>
+    ) : (
+      <a
+        href={alternatePath(Astro.url.pathname, target)}
+        hreflang={target}
+        lang={target}
+        data-language-link
+        aria-label={texts.switchTo[target]}
+        class="rounded-full px-2.5 py-1.5 text-muted-foreground transition-colors hover:text-foreground"
+      >
+        {target.toUpperCase()}
+      </a>
+    )
+  )}
+</div>
+
+<script>
+  // Keep the current section when switching language, e.g. /#projects → /es/#projects
+  document.addEventListener('click', (event) => {
+    const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('[data-language-link]')
+    if (link && location.hash) link.hash = location.hash
+  })
+</script>

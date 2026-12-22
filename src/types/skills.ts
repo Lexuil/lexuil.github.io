@@ -1,15 +1,7 @@
 import type { Locales } from '@/types/locales'
 
 export interface SkillCategory {
+  icon: string
   skills: string[]
-  locales: Record<
-    Locales,
-    {
-      name: string
-    }
-  >
-}
-
-export interface SkillsSectionProps {
-  skillCategories: SkillCategory[]
+  locales: Record<Locales, { name: string }>
 }

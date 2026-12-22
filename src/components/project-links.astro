@@ -1,0 +1,51 @@
+---
+import { Icon } from 'astro-icon/components'
+import { cn } from '@/lib/utils'
+import { sectionTexts } from '@/i18/sections'
+import type { Locales } from '@/types/locales'
+import type { Project, ProjectLinks } from '@/types/project'
+
+interface Props {
+  project: Project
+  class?: string
+}
+
+const { project, class: className } = Astro.props
+const locale = Astro.currentLocale as Locales
+const texts = sectionTexts[locale].projectCard
+const title = project.locales[locale].title
+
+const linkIcons: Record<keyof ProjectLinks, string> = {
+  live: 'lucide:external-link',
+  code: 'lucide:github',
+  docs: 'lucide:book-open',
+  npm: 'simple-icons:npm',
+  whatsapp: 'simple-icons:whatsapp'
+}
+const order: (keyof ProjectLinks)[] = ['live', 'code', 'docs', 'npm', 'whatsapp']
+const links = order.flatMap((kind) => {
+  const url = project.links[kind]
+  return url ? [{ kind, url, label: texts.links[kind] }] : []
+})
+---
+
+<div class={cn('flex flex-wrap items-center gap-x-5 gap-y-2', className)}>
+  {links.map(({ kind, url, label }) => (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="relative z-10 inline-flex items-center gap-1.5 text-xs font-mono text-muted-foreground hover:text-primary transition-colors"
+      aria-label={texts.linkAriaLabel(label, title)}
+    >
+      <Icon name={linkIcons[kind]} class="size-4" aria-hidden="true" />
+      {label}
+    </a>
+  ))}
+  {!project.links.code && (
+    <span class="inline-flex items-center gap-1.5 text-xs font-mono text-muted-foreground/70">
+      <Icon name="lucide:lock" class="size-3.5" aria-hidden="true" />
+      {texts.privateCode}
+    </span>
+  )}
+</div>

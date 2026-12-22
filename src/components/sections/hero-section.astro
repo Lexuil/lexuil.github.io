@@ -17,29 +17,46 @@ const { profile } = Astro.props
 
 <section
   id="about"
-  class="relative min-h-screen flex flex-col justify-center items-center px-6 overflow-hidden"
+  class="relative min-h-screen flex flex-col justify-center items-center px-6 pt-28 pb-24 lg:py-0 overflow-hidden"
 >
   <Planets />
 
   {/* Main content grid */}
-  <div
-    class="relative z-10 max-w-6xl w-full mx-auto grid lg:grid-cols-[1fr_1.2fr] gap-16 lg:gap-24 items-center"
-  >
+  <div class="relative z-10 max-w-6xl w-full mx-auto grid lg:grid-cols-[1fr_1.2fr] gap-16 lg:gap-24 items-center">
     {/* Left column - Name & Title */}
     <div class="lg:sticky lg:top-32">
       <AnimatedSection>
-        <span
-          class="inline-block text-primary/80 text-xs tracking-[0.3em] uppercase mb-6 font-mono"
+        <a
+          href="#contact"
+          class="mb-8 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 transition-colors hover:border-emerald-500/50 dark:text-emerald-300"
         >
+          <span class="relative flex size-2" aria-hidden="true">
+            <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:hidden"></span>
+            <span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+          </span>
+          {texts.hero.available}
+        </a>
+        <span class="block text-primary/80 text-xs tracking-[0.3em] uppercase mb-6 font-mono">
           {texts.hero.greeting}
         </span>
       </AnimatedSection>
 
       <AnimatedSection delay={100}>
-        <h1
-          class="text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-3 tracking-tight text-balance leading-[1.1]"
-        >
-          {profile.name}
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-3 tracking-tight text-balance leading-[1.1]">
+          {/* Letters lift on hover; the plain name stays for screen readers */}
+          <span class="sr-only">{profile.name}</span>
+          <span aria-hidden="true" class="inline-flex flex-wrap">
+            {profile.name.split(' ').map((word, wordIndex) => (
+              <span class="inline-flex whitespace-nowrap">
+                {wordIndex > 0 && <span class="inline-block w-[0.25em]" />}
+                {[...word].map((letter) => (
+                  <span class="inline-block transition-[transform,color] duration-300 ease-out hover:-translate-y-2 hover:text-primary motion-reduce:transition-none">
+                    {letter}
+                  </span>
+                ))}
+              </span>
+            ))}
+          </span>
         </h1>
       </AnimatedSection>
 
@@ -58,32 +75,37 @@ const { profile } = Astro.props
       <AnimatedSection delay={400}>
         <nav class="mt-12 hidden lg:block">
           <ul class="flex flex-col">
-            {
-              texts.navigation.items.map((item) => (
-                <li>
-                  <a
-                    href={item.href}
-                    class="group flex items-center gap-3 text-xs tracking-[0.2em] uppercase text-muted-foreground hover:text-foreground transition-colors h-8 w-fit"
-                  >
-                    <span class="w-8 h-px bg-muted-foreground/30 group-hover:w-12 group-hover:bg-foreground transition-all duration-300" />
-                    {item.label}
-                  </a>
-                </li>
-              ))
-            }
+            {texts.navigation.items.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="group flex items-center gap-3 text-xs tracking-[0.2em] uppercase text-muted-foreground hover:text-foreground transition-colors h-8 w-fit"
+                >
+                  <span class="w-8 h-px bg-muted-foreground/30 group-hover:w-12 group-hover:bg-foreground transition-all duration-300" />
+                  {item.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
       </AnimatedSection>
 
       <AnimatedSection delay={450}>
-        <div class="mt-8">
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href="#contact"
+            class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium tracking-[0.12em] uppercase text-primary-foreground transition-opacity duration-300 hover:opacity-90"
+          >
+            <Icon name="lucide:send" class="size-4" aria-hidden="true" />
+            {texts.hero.contactCta}
+          </a>
           <a
             href="/CV.pdf"
             download
             class="inline-flex items-center gap-2 rounded-md border border-border/70 bg-card/80 px-4 py-2 text-xs font-medium tracking-[0.12em] uppercase text-foreground transition-all duration-300 hover:bg-card hover:border-border"
             aria-label={texts.hero.socialAriaLabels.downloadCv}
           >
-            <Icon name="lucide:download" class="size-4" />
+            <Icon name="lucide:download" class="size-4" aria-hidden="true" />
             {texts.hero.downloadCv}
           </a>
         </div>
@@ -132,15 +154,74 @@ const { profile } = Astro.props
           {profile.locales[locale].extendedBio}
         </p>
       </AnimatedSection>
+      <AnimatedSection delay={500}>
+        <dl class="mt-10 grid grid-cols-3 gap-4 border-t border-border/60 pt-8">
+          {texts.hero.stats.map((stat) => (
+            <div class="flex flex-col-reverse justify-end gap-1">
+              <dt class="text-xs leading-snug text-muted-foreground">{stat.label}</dt>
+              <dd
+                data-count-up={stat.value}
+                class="text-2xl font-semibold tracking-tight text-foreground tabular-nums sm:text-3xl"
+              >
+                {stat.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </AnimatedSection>
     </div>
   </div>
 
   {/* Scroll indicator */}
   <AnimatedSection delay={800}>
-    <div
-      class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground/50"
+    <a
+      href="#projects"
+      class="group absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-muted-foreground uppercase transition-colors hover:text-primary"
     >
-      <Icon name="lucide:arrow-down" class="size-4 animate-bounce" />
-    </div>
+      {texts.hero.seeProjects}
+      <Icon name="lucide:arrow-down" class="size-4 animate-bounce" aria-hidden="true" />
+    </a>
   </AnimatedSection>
 </section>
+
+<script>
+  // Figures count up from zero the first time they show up
+  const counters = document.querySelectorAll<HTMLElement>('[data-count-up]')
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (!reduced && counters.length > 0) {
+    const parse = (value: string) => {
+      const match = /^(\d+)(.*)$/.exec(value)
+      return match ? { target: Number(match[1]), suffix: match[2] } : null
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          observer.unobserve(entry.target)
+          const el = entry.target as HTMLElement
+          const parsed = parse(el.dataset.countUp ?? '')
+          if (!parsed) continue
+          const start = performance.now()
+          const duration = 1400
+          const tick = (now: number) => {
+            const t = Math.min((now - start) / duration, 1)
+            const eased = 1 - Math.pow(1 - t, 3)
+            el.textContent = `${Math.round(parsed.target * eased)}${parsed.suffix}`
+            if (t < 1) requestAnimationFrame(tick)
+          }
+          requestAnimationFrame(tick)
+        }
+      },
+      { threshold: 0.6 }
+    )
+
+    for (const counter of counters) {
+      const parsed = parse(counter.dataset.countUp ?? '')
+      if (!parsed) continue
+      counter.textContent = `0${parsed.suffix}`
+      observer.observe(counter)
+    }
+  }
+</script>

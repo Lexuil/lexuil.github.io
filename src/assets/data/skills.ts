@@ -1,92 +1,108 @@
 import type { SkillCategory } from '@/types/skills'
 
-export const skills: { categories: SkillCategory[] } = {
-  categories: [
-    {
-      locales: {
-        en: {
-          name: 'Languages'
-        },
-        es: {
-          name: 'Lenguajes'
-        }
-      },
-      skills: ['TypeScript', 'JavaScript', 'Python', 'HTML', 'CSS']
-    },
-    {
-      locales: {
-        en: {
-          name: 'Frameworks & Web'
-        },
-        es: {
-          name: 'Frameworks y web'
-        }
-      },
-      skills: [
-        'React',
-        'Next.js',
-        'Nuxt',
-        'Vue.js',
-        'Nest.js',
-        'Express',
-        'Laravel',
-        'Wordpress',
-        'Woocommerce'
-      ]
-    },
-    {
-      locales: {
-        en: {
-          name: 'Tools'
-        },
-        es: {
-          name: 'Herramientas'
-        }
-      },
-      skills: [
-        'Vite',
-        'Vitest',
-        'Oxc',
-        'Tailwind CSS',
-        'Turborepo',
-        'Tanstack',
-        'Git',
-        'Eslint',
-        'Prettier'
-      ]
-    },
-    {
-      locales: {
-        en: {
-          name: 'Cloud & Infrastructure'
-        },
-        es: {
-          name: 'Cloud e infraestructura'
-        }
-      },
-      skills: ['AWS', 'Cloudflare', 'Terraform', 'SST', 'Docker', 'S3', 'Coolify', 'Vercel']
-    },
-    {
-      locales: {
-        en: {
-          name: 'Databases'
-        },
-        es: {
-          name: 'Bases de datos'
-        }
-      },
-      skills: ['PostgreSQL', 'MongoDB', 'DynamoDB', 'Redis', 'MySql', 'SQLite']
-    },
-    {
-      locales: {
-        en: {
-          name: 'Platforms & Integrations'
-        },
-        es: {
-          name: 'Plataformas e integraciones'
-        }
-      },
-      skills: ['Shopify', 'WhatsApp', 'Strapi', 'Twenty', 'Resend']
-    }
-  ]
-}
+/** What I reach for first; shown large above the categories */
+export const coreStack = [
+  'TypeScript',
+  'React',
+  'Vue.js',
+  'Node.js',
+  'Nest.js',
+  'Laravel',
+  'AWS',
+  'PostgreSQL'
+]
+
+export const skillCategories: SkillCategory[] = [
+  {
+    icon: 'lucide:code-xml',
+    locales: { en: { name: 'Languages' }, es: { name: 'Lenguajes' } },
+    skills: ['TypeScript', 'JavaScript', 'PHP', 'Python', 'HTML', 'CSS']
+  },
+  {
+    icon: 'lucide:panels-top-left',
+    locales: { en: { name: 'Frontend' }, es: { name: 'Frontend' } },
+    skills: [
+      'React',
+      'Next.js',
+      'Vue.js',
+      'Nuxt',
+      'Inertia',
+      'Tailwind CSS',
+      'Tanstack',
+      'PWA',
+      'Vite'
+    ]
+  },
+  {
+    icon: 'lucide:server',
+    locales: { en: { name: 'Backend' }, es: { name: 'Backend' } },
+    skills: [
+      'Node.js',
+      'Bun',
+      'Nest.js',
+      'Hono',
+      'Fastify',
+      'Express',
+      'Laravel',
+      'tRPC',
+      'Zod',
+      'Better Auth',
+      'Socket.io'
+    ]
+  },
+  {
+    icon: 'lucide:database',
+    locales: { en: { name: 'Data' }, es: { name: 'Datos' } },
+    skills: [
+      'PostgreSQL',
+      'MySql',
+      'MariaDB',
+      'Redis',
+      'DynamoDB',
+      'MongoDB',
+      'SQLite',
+      'Drizzle',
+      'Typesense'
+    ]
+  },
+  {
+    icon: 'lucide:cloud',
+    locales: { en: { name: 'Cloud & DevOps' }, es: { name: 'Cloud y DevOps' } },
+    skills: [
+      'AWS',
+      'AWS Lambda',
+      'SST',
+      'Terraform',
+      'Docker',
+      'Coolify',
+      'Cloudflare',
+      'Cloudflare Workers',
+      'Vercel',
+      'Turborepo'
+    ]
+  },
+  {
+    icon: 'lucide:sparkles',
+    locales: { en: { name: 'AI & integrations' }, es: { name: 'IA e integraciones' } },
+    skills: [
+      'AI SDK',
+      'WhatsApp',
+      'Shopify',
+      'Moodle',
+      'Wordpress',
+      'Woocommerce',
+      'Strapi',
+      'Resend'
+    ]
+  },
+  {
+    icon: 'lucide:flask-conical',
+    locales: { en: { name: 'Quality & tooling' }, es: { name: 'Calidad y herramientas' } },
+    skills: ['Vitest', 'Eslint', 'Prettier', 'Oxc', 'Git']
+  },
+  {
+    icon: 'lucide:cpu',
+    locales: { en: { name: 'Hardware' }, es: { name: 'Hardware' } },
+    skills: ['ESP32', 'PlatformIO', 'Arduino', 'Raspberry Pi']
+  }
+]

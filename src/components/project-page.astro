@@ -1,0 +1,212 @@
+---
+import { getEntry, render } from 'astro:content'
+import { getImage } from 'astro:assets'
+import { Icon } from 'astro-icon/components'
+import MainLayout from '@layouts/MainLayout.astro'
+import Footer from '@/components/footer.astro'
+import ProjectGallery, { type GalleryEntry } from '@/components/project-gallery.astro'
+import ProjectLinks from '@/components/project-links.astro'
+import ProjectScreenshot from '@/components/project-screenshot.astro'
+import TechIcon from '@/components/tech-icon.astro'
+import { profile } from '@/assets/data/profile'
+import { projects } from '@/assets/data/projects'
+import { sectionTexts } from '@/i18/sections'
+import { localePath, projectPath } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
+import type { Locales } from '@/types/locales'
+import type { Project, ProjectStatus } from '@/types/project'
+
+interface Props {
+  project: Project
+}
+
+const { project } = Astro.props
+const locale = Astro.currentLocale as Locales
+const content = project.locales[locale]
+const cardTexts = sectionTexts[locale].projectCard
+const texts = sectionTexts[locale].projectPage
+
+const entry = await getEntry('projectDetails', `${locale}/${project.slug}`)
+if (!entry) throw new Error(`Missing content for project ${locale}/${project.slug}`)
+const { Content } = await render(entry)
+
+// The main screenshot is already shown above the content; the phone view goes last
+const galleryItems: GalleryEntry[] = [
+  ...(project.gallery ?? []).map((item) => ({
+    image: item.image,
+    imageLight: item.imageLight,
+    caption: item.caption[locale]
+  })),
+  ...(project.screenshot?.mobile
+    ? [{ image: project.screenshot.mobile, caption: texts.mobileView }]
+    : [])
+]
+
+const ogImage = project.screenshot
+  ? (await getImage({ src: project.screenshot.desktop, width: 1200, format: 'jpeg' })).src
+  : undefined
+
+// Previous / next in the same order as the home page
+const index = projects.findIndex((p) => p.slug === project.slug)
+const previous = projects[(index - 1 + projects.length) % projects.length]
+const next = projects[(index + 1) % projects.length]
+
+const statusStyles: Record<ProjectStatus, string> = {
+  live: 'text-primary border-primary/30 bg-primary/10',
+  'in-development': 'text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10',
+  offline: 'text-muted-foreground border-border bg-secondary/60'
+}
+---
+
+<MainLayout
+  title={texts.metaTitle(content.title)}
+  description={content.description}
+  image={ogImage}
+>
+  <article class="mx-auto max-w-6xl px-6 pt-32 pb-24 lg:px-12 lg:pt-40">
+    <div>
+      <a
+        href={`${localePath(locale)}#projects`}
+        class="mb-10 inline-flex items-center gap-2 font-mono text-xs tracking-wider text-muted-foreground uppercase transition-colors hover:text-primary"
+      >
+        <Icon name="lucide:arrow-left" class="size-4" aria-hidden="true" />
+        {texts.backToProjects}
+      </a>
+
+      <header class="mb-16">
+        <div class="mb-4 flex flex-wrap items-center gap-3">
+          <span class="font-mono text-xs tracking-widest text-primary uppercase">
+            {cardTexts.categories[project.category]}
+            <span class="text-muted-foreground"> · {project.period}</span>
+          </span>
+          <span
+            class={cn(
+              'rounded-full border px-2 py-0.5 text-[10px] font-medium tracking-wide',
+              statusStyles[project.status]
+            )}
+          >
+            {cardTexts.status[project.status]}
+          </span>
+        </div>
+        <h1
+          class="mb-3 w-fit text-4xl font-semibold tracking-tight text-foreground lg:text-6xl"
+          style={`view-transition-name: project-title-${project.slug}`}
+        >
+          {content.title}
+        </h1>
+        <p class="mb-6 font-mono text-sm text-muted-foreground">{content.role}</p>
+        <p class="max-w-3xl text-lg leading-relaxed text-muted-foreground">{content.description}</p>
+
+        {entry.data.highlights.length > 0 && (
+          <dl class="mt-10 grid grid-cols-3 gap-4 border-y border-border/60 py-6 sm:gap-6">
+            {entry.data.highlights.map((highlight) => (
+              <div>
+                <dt class="sr-only">{highlight.label}</dt>
+                <dd>
+                  <span class="block text-lg font-semibold text-foreground sm:text-2xl">
+                    {highlight.value}
+                  </span>
+                  <span class="block text-xs leading-snug text-muted-foreground sm:text-sm">{highlight.label}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </header>
+    </div>
+
+    {project.screenshot && (
+      <div>
+        <div
+          class="mb-20 overflow-hidden rounded-xl border border-border/60 bg-card shadow-2xl"
+          style={`view-transition-name: project-shot-${project.slug}`}
+        >
+          <ProjectScreenshot
+            screenshot={project.screenshot}
+            alt={cardTexts.screenshotAlt(content.title)}
+            sizes="(max-width: 1152px) 100vw, 1104px"
+            loading="eager"
+            class="aspect-16/10 w-full object-cover object-top"
+          />
+        </div>
+      </div>
+    )}
+
+    <div class="grid gap-16 lg:grid-cols-12">
+      <div class="project-prose lg:col-span-8">
+        <Content />
+      </div>
+
+      <aside class="lg:col-span-4">
+        <div class="space-y-8 rounded-xl border border-border/60 bg-card/70 p-6 backdrop-blur-sm lg:sticky lg:top-28">
+          <div>
+            <h2 class="mb-2 font-mono text-xs tracking-widest text-muted-foreground uppercase">
+              {texts.role}
+            </h2>
+            <p class="text-sm text-foreground">{content.role}</p>
+          </div>
+          <div>
+            <h2 class="mb-2 font-mono text-xs tracking-widest text-muted-foreground uppercase">
+              {texts.period}
+            </h2>
+            <p class="text-sm text-foreground">{project.period}</p>
+          </div>
+          <div>
+            <h2 class="mb-3 font-mono text-xs tracking-widest text-muted-foreground uppercase">
+              {texts.stack}
+            </h2>
+            <div class="flex flex-wrap gap-2">
+              {project.technologies.map((tech) => (
+                <TechIcon name={tech} showLabel size="sm" />
+              ))}
+            </div>
+          </div>
+          <div>
+            <h2 class="mb-3 font-mono text-xs tracking-widest text-muted-foreground uppercase">
+              {texts.links}
+            </h2>
+            <ProjectLinks project={project} />
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    {galleryItems.length > 0 && (
+      <section class="mt-24" aria-labelledby="gallery-heading">
+        <h2 id="gallery-heading" class="mb-8 text-2xl font-semibold text-foreground">
+          {texts.gallery}
+        </h2>
+        <ProjectGallery items={galleryItems} />
+      </section>
+    )}
+
+    <nav class="mt-24 grid gap-4 border-t border-border/60 pt-10 sm:grid-cols-2">
+      <a
+        href={projectPath(locale, previous.slug)}
+        class="group rounded-xl border border-border/60 p-5 transition-colors hover:border-primary/40"
+      >
+        <span class="mb-1 flex items-center gap-2 font-mono text-xs text-muted-foreground">
+          <Icon name="lucide:arrow-left" class="size-3.5" aria-hidden="true" />
+          {texts.previous}
+        </span>
+        <span class="font-semibold text-foreground group-hover:text-primary">
+          {previous.locales[locale].title}
+        </span>
+      </a>
+      <a
+        href={projectPath(locale, next.slug)}
+        class="group rounded-xl border border-border/60 p-5 text-right transition-colors hover:border-primary/40"
+      >
+        <span class="mb-1 flex items-center justify-end gap-2 font-mono text-xs text-muted-foreground">
+          {texts.next}
+          <Icon name="lucide:arrow-right" class="size-3.5" aria-hidden="true" />
+        </span>
+        <span class="font-semibold text-foreground group-hover:text-primary">
+          {next.locales[locale].title}
+        </span>
+      </a>
+    </nav>
+  </article>
+
+  <Footer email={profile.email} />
+</MainLayout>

@@ -1,0 +1,69 @@
+---
+import { Icon } from 'astro-icon/components'
+import { profile } from '@/assets/data/profile'
+import { sectionTexts } from '@/i18/sections'
+import type { Locales } from '@/types/locales'
+
+const locale = Astro.currentLocale as Locales
+const texts = sectionTexts[locale].pageEffects
+---
+
+<button
+  type="button"
+  data-back-to-top
+  aria-label={texts.backToTop}
+  title={texts.backToTop}
+  class="fixed right-4 bottom-4 z-40 inline-flex size-10 sm:size-11 translate-y-4 items-center justify-center rounded-full border border-border/70 bg-card/80 text-muted-foreground opacity-0 shadow-lg backdrop-blur-md transition-all duration-300 pointer-events-none hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary data-[visible]:translate-y-0 data-[visible]:opacity-100 data-[visible]:pointer-events-auto lg:right-8 lg:bottom-8"
+>
+  <Icon name="lucide:arrow-up" class="size-4" aria-hidden="true" />
+</button>
+
+<span
+  hidden
+  data-console-greeting={texts.consoleGreeting}
+  data-console-email={profile.email}
+></span>
+
+<script>
+  // Cursor light on [data-spotlight] cards
+  let spotFrame = 0
+  document.addEventListener(
+    'pointermove',
+    (event) => {
+      if (event.pointerType !== 'mouse' || spotFrame) return
+      spotFrame = requestAnimationFrame(() => {
+        spotFrame = 0
+        const card = (event.target as Element | null)?.closest?.<HTMLElement>('[data-spotlight]')
+        if (!card) return
+        const rect = card.getBoundingClientRect()
+        card.style.setProperty('--spot-x', `${event.clientX - rect.left}px`)
+        card.style.setProperty('--spot-y', `${event.clientY - rect.top}px`)
+      })
+    },
+    { passive: true }
+  )
+
+  // Back to top, once the first screen is behind
+  const backToTop = document.querySelector<HTMLButtonElement>('[data-back-to-top]')
+  if (backToTop) {
+    const update = () =>
+      backToTop.toggleAttribute('data-visible', window.scrollY > window.innerHeight)
+    window.addEventListener('scroll', update, { passive: true })
+    update()
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0 })
+      history.replaceState(null, '', location.pathname)
+    })
+  }
+
+  // A hello for whoever opens the console
+  const greeting = document.querySelector<HTMLElement>('[data-console-greeting]')
+  if (greeting) {
+    console.log(
+      `%c< LX />%c ${greeting.dataset.consoleGreeting} %c${greeting.dataset.consoleEmail}`,
+      'color:#5cc3cc;font:600 14px monospace',
+      'color:inherit;font:13px sans-serif',
+      'color:#5cc3cc;font:600 13px monospace'
+    )
+  }
+</script>

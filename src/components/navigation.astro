@@ -1,22 +1,38 @@
 ---
 import type { Locales } from '@/types/locales'
 import { sectionTexts } from '@/i18/sections'
+import ThemeToggle from '@components/theme-toggle.astro'
+import LanguageSwitcher from '@components/language-switcher.astro'
+import { localePath } from '@/lib/i18n'
 
 interface Props {
   locale: Locales
+  /** On other pages, section links go back to the home page */
+  isHome?: boolean
 }
 
-const { locale } = Astro.props
-const navItems = sectionTexts[locale].navigation.items
+const { locale, isHome = false } = Astro.props
+const home = isHome ? '' : localePath(locale)
+const navItems = sectionTexts[locale].navigation.items.map((item) => ({
+  ...item,
+  section: item.href.slice(1),
+  href: `${home}${item.href}`
+}))
 const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
+const contactLabel = sectionTexts[locale].navigation.contact
+// The contact section is the footer, on every page
+const contactHref = '#contact'
 ---
 
-<div data-navigation-root>
-  <nav data-navigation-bar class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
+<div data-navigation-root data-home={isHome ? 'true' : 'false'}>
+  <nav
+    data-navigation-bar
+    class="fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 border-b border-transparent [view-transition-name:site-nav]"
+  >
     <div class="max-w-6xl mx-auto px-6 lg:px-12 py-5">
       <div class="flex items-center justify-between">
         <a
-          href="#about"
+          href={`${home}#about`}
           class="text-foreground font-medium text-sm tracking-tight hover:text-primary transition-colors"
         >
           <span class="font-mono text-primary/60 mr-1">{'<'}</span>
@@ -24,95 +40,119 @@ const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
           <span class="font-mono text-primary/60 ml-1">{'/>'}</span>
         </a>
 
-        <ul class="hidden md:flex items-center gap-1">
-          {
-            navItems.map((item, index) => (
+        <div class="flex items-center gap-2">
+          <ul class="relative hidden lg:flex items-center gap-1" data-nav-list>
+            {navItems.map((item, index) => (
               <li>
                 <a
                   href={item.href}
                   data-nav-link
-                  data-section={item.href.slice(1)}
+                  data-section={item.section}
                   class="relative px-4 py-2 text-xs tracking-[0.15em] uppercase transition-colors duration-300 text-muted-foreground hover:text-foreground"
                 >
                   <span class="font-mono text-primary/50 mr-1.5">
                     {String(index + 1).padStart(2, '0')}.
                   </span>
                   {item.label}
-                  <span
-                    data-nav-underline
-                    class="absolute bottom-0 left-4 right-4 h-px bg-primary/50 opacity-0 transition-opacity duration-300"
-                  />
                 </a>
               </li>
-            ))
-          }
-        </ul>
+            ))}
+            {/* One underline that slides to the active section */}
+            <span
+              data-nav-indicator
+              aria-hidden="true"
+              class="pointer-events-none absolute bottom-0 left-0 h-px w-0 bg-primary opacity-0 transition-[transform,width,opacity] duration-500 ease-out"
+            />
+          </ul>
 
-        <button
-          data-menu-button
-          type="button"
-          class="md:hidden p-2 -m-2 text-muted-foreground hover:text-foreground transition-colors"
-          aria-label={toggleMenuAriaLabel}
-          aria-controls="mobile-navigation"
-          aria-expanded="false"
-        >
-          <svg
-            data-menu-open-icon
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="w-5 h-5"
-            aria-hidden="true"
+          <LanguageSwitcher locale={locale} />
+          <ThemeToggle locale={locale} />
+          <a
+            href={contactHref}
+            class="ml-2 hidden rounded-full border border-primary/40 px-4 py-1.5 text-xs font-medium tracking-wide text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:inline-flex"
           >
-            <line x1="4" x2="20" y1="12" y2="12"></line>
-            <line x1="4" x2="20" y1="6" y2="6"></line>
-            <line x1="4" x2="20" y1="18" y2="18"></line>
-          </svg>
-          <svg
-            data-menu-close-icon
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="w-5 h-5 hidden"
-            aria-hidden="true"
+            {contactLabel}
+          </a>
+
+          <button
+            data-menu-button
+            type="button"
+            class="lg:hidden p-2 text-muted-foreground hover:text-foreground transition-colors"
+            aria-label={toggleMenuAriaLabel}
+            aria-controls="mobile-navigation"
+            aria-expanded="false"
           >
-            <path d="M18 6 6 18"></path>
-            <path d="m6 6 12 12"></path>
-          </svg>
-        </button>
+            <svg
+              data-menu-open-icon
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="w-5 h-5"
+              aria-hidden="true"
+            >
+              <line x1="4" x2="20" y1="12" y2="12"></line>
+              <line x1="4" x2="20" y1="6" y2="6"></line>
+              <line x1="4" x2="20" y1="18" y2="18"></line>
+            </svg>
+            <svg
+              data-menu-close-icon
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="w-5 h-5 hidden"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
+    {/* Reading progress */}
+    <span
+      data-scroll-progress
+      aria-hidden="true"
+      class="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-linear-to-r from-primary/0 via-primary/70 to-primary"
+    ></span>
   </nav>
 
   <div
     id="mobile-navigation"
     data-mobile-menu
-    class="fixed inset-0 z-40 bg-background/95 backdrop-blur-xl md:hidden transition-all duration-300 opacity-0 pointer-events-none"
+    class="group/menu fixed inset-0 z-40 bg-background/95 backdrop-blur-xl lg:hidden transition-all duration-300 opacity-0 pointer-events-none"
   >
     <div class="flex flex-col items-center justify-center h-full gap-8">
-      {
-        navItems.map((item, index) => (
-          <a
-            href={item.href}
-            data-mobile-nav-link
-            data-section={item.href.slice(1)}
-            class="text-2xl tracking-tight transition-colors text-muted-foreground"
-          >
-            <span class="font-mono text-primary/50 text-sm mr-2">
-              {String(index + 1).padStart(2, '0')}.
-            </span>
-            {item.label}
-          </a>
-        ))
-      }
+      {navItems.map((item, index) => (
+        <a
+          href={item.href}
+          data-mobile-nav-link
+          data-section={item.section}
+          style={`transition-delay: ${index * 50}ms`}
+          class="translate-y-3 text-2xl tracking-tight text-muted-foreground opacity-0 transition-[opacity,transform,color] duration-500 group-data-[open]/menu:translate-y-0 group-data-[open]/menu:opacity-100"
+        >
+          <span class="font-mono text-primary/50 text-sm mr-2">
+            {String(index + 1).padStart(2, '0')}.
+          </span>
+          {item.label}
+        </a>
+      ))}
+      <a
+        href={contactHref}
+        data-mobile-nav-link
+        style={`transition-delay: ${navItems.length * 50}ms`}
+        class="mt-4 translate-y-3 rounded-full border border-primary/40 px-6 py-2 text-lg text-primary opacity-0 transition-[opacity,transform] duration-500 group-data-[open]/menu:translate-y-0 group-data-[open]/menu:opacity-100"
+      >
+        {contactLabel}
+      </a>
     </div>
   </div>
 </div>
@@ -143,6 +183,7 @@ const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
       isMobileMenuOpen = open
 
       if (mobileMenu) {
+        mobileMenu.toggleAttribute('data-open', open)
         mobileMenu.classList.toggle('opacity-100', open)
         mobileMenu.classList.toggle('pointer-events-auto', open)
         mobileMenu.classList.toggle('opacity-0', !open)
@@ -152,6 +193,8 @@ const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
       openIcon?.classList.toggle('hidden', open)
       closeIcon?.classList.toggle('hidden', !open)
       menuButton?.setAttribute('aria-expanded', String(open))
+      // The page behind the open menu shouldn't scroll
+      document.documentElement.style.overflow = open ? 'hidden' : ''
     }
 
     const setActiveSection = (nextSection: string) => {
@@ -162,19 +205,29 @@ const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
         const isActive = link.getAttribute('data-section') === activeSection
         link.classList.toggle('text-foreground', isActive)
         link.classList.toggle('text-muted-foreground', !isActive)
-
-        const underline = link.querySelector<HTMLElement>('[data-nav-underline]')
-        if (underline) {
-          underline.classList.toggle('opacity-100', isActive)
-          underline.classList.toggle('opacity-0', !isActive)
-        }
+        if (isActive) link.setAttribute('aria-current', 'location')
+        else link.removeAttribute('aria-current')
       }
+      moveIndicator()
 
       for (const link of mobileLinks) {
+        if (!link.dataset.section) continue
         const isActive = link.getAttribute('data-section') === activeSection
         link.classList.toggle('text-foreground', isActive)
         link.classList.toggle('text-muted-foreground', !isActive)
       }
+    }
+
+    const indicator = root.querySelector<HTMLElement>('[data-nav-indicator]')
+    const progress = root.querySelector<HTMLElement>('[data-scroll-progress]')
+
+    function moveIndicator() {
+      const link = desktopLinks.find((l) => l.getAttribute('data-section') === activeSection)
+      if (!indicator || !link || link.offsetWidth === 0) return
+      // Under the label, without the padding
+      indicator.style.width = `${link.offsetWidth - 32}px`
+      indicator.style.transform = `translateX(${link.offsetLeft + 16}px)`
+      indicator.style.opacity = '1'
     }
 
     const updateScrolledState = () => {
@@ -183,8 +236,12 @@ const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
       const isScrolled = window.scrollY > 50
       navBar.classList.toggle('bg-background/60', isScrolled)
       navBar.classList.toggle('backdrop-blur-xl', isScrolled)
-      navBar.classList.toggle('border-b', isScrolled)
       navBar.classList.toggle('border-border/50', isScrolled)
+
+      if (progress) {
+        const max = document.documentElement.scrollHeight - window.innerHeight
+        progress.style.transform = `scaleX(${max > 0 ? Math.min(window.scrollY / max, 1) : 0})`
+      }
     }
 
     const detectActiveSection = () => {
@@ -207,7 +264,7 @@ const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
 
     const handleScroll = () => {
       updateScrolledState()
-      detectActiveSection()
+      if (root.dataset.home === 'true') detectActiveSection()
     }
 
     const handleRootClick = (event: MouseEvent) => {
@@ -231,22 +288,38 @@ const toggleMenuAriaLabel = sectionTexts[locale].navigation.toggleMenuAriaLabel
     }
 
     const handleResize = () => {
-      if (window.innerWidth >= 768 && isMobileMenuOpen) {
+      if (window.innerWidth >= 1024 && isMobileMenuOpen) {
         setMobileMenuOpen(false)
       }
+      moveIndicator()
     }
 
-    setActiveSection('about')
+    // Only the home page has the sections to highlight
+    const isHome = root.dataset.home === 'true'
+    if (isHome) setActiveSection('about')
+    // A project page belongs to the projects section
+    else if (/\/projects\//.test(location.pathname)) setActiveSection('projects')
     handleScroll()
 
     root.addEventListener('click', handleRootClick)
-    window.addEventListener('scroll', handleScroll, { passive: true })
+    let ticking = false
+    const onScroll = () => {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(() => {
+        handleScroll()
+        ticking = false
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    // Fonts change the link widths: place the indicator again once they load
+    document.fonts?.ready.then(moveIndicator)
     window.addEventListener('keydown', handleKeydown)
     window.addEventListener('resize', handleResize)
 
     const cleanup = () => {
       root.removeEventListener('click', handleRootClick)
-      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('keydown', handleKeydown)
       window.removeEventListener('resize', handleResize)
     }

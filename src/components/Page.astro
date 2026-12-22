@@ -4,18 +4,21 @@ import HeroSection from './sections/hero-section.astro'
 import ExperienceSection from './sections/experience-section.astro'
 import ProjectsSection from './sections/projects-section.astro'
 import SkillsSection from './sections/skills-section.astro'
+import ServicesSection from './sections/services-section.astro'
 import Footer from './footer.astro'
 
 import { profile } from '@/assets/data/profile'
-import { experience } from '@/assets/data/experience'
-import { projects } from '@/assets/data/projects'
-import { skills } from '@/assets/data/skills'
+import { education, experience } from '@/assets/data/experience'
+import { featuredProjects, otherProjects } from '@/assets/data/projects'
+import { coreStack, skillCategories } from '@/assets/data/skills'
+import { services } from '@/assets/data/services'
 ---
 
-<MainLayout>
+<MainLayout isHome>
   <HeroSection profile={profile} />
-  <ExperienceSection experiences={experience} />
-  <ProjectsSection projects={projects} />
-  <SkillsSection skillCategories={skills.categories} />
+  <ProjectsSection featured={featuredProjects} others={otherProjects} />
+  <ExperienceSection experiences={experience} education={education} />
+  <ServicesSection services={services} />
+  <SkillsSection coreStack={coreStack} skillCategories={skillCategories} />
   <Footer email={profile.email} />
 </MainLayout>

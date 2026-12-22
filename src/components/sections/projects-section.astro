@@ -1,27 +1,101 @@
 ---
 import type { Project } from '@/types/project'
+import { projectCategories } from '@/types/project'
 import type { Locales } from '@/types/locales'
 import { sectionTexts } from '@/i18/sections'
+import AnimatedSection from '@/components/animated-section.astro'
 import ProjectCard from '@/components/project-card.astro'
+import ProjectTile from '@/components/project-tile.astro'
 import SectionContainer from '@/components/section-container.astro'
 import SectionHeading from '@/components/section-heading.astro'
 
 interface Props {
-  projects: Project[]
+  featured: Project[]
+  others: Project[]
 }
 
-const { projects } = Astro.props
+const { featured, others } = Astro.props
 const locale = Astro.currentLocale as Locales
+const texts = sectionTexts[locale].projectCard
+
+// Only offer filters for categories that have projects in the grid
+const categories = projectCategories.filter((category) =>
+  others.some((project) => project.category === category)
+)
+const filters = [
+  { value: 'all', label: texts.all, count: others.length },
+  ...categories.map((category) => ({
+    value: category,
+    label: texts.categories[category],
+    count: others.filter((project) => project.category === category).length
+  }))
+]
 ---
 
-<SectionContainer id="projects" class="py-24 lg:py-40">
+<SectionContainer id="projects" class="pt-12 pb-24 lg:pt-16 lg:pb-40">
   <SectionHeading
-    number="03."
+    number="02."
     title={sectionTexts[locale].sectionHeadings.projects}
-    class="mb-24"
+    class="mb-16 lg:mb-20"
   />
 
   <div class="space-y-32 lg:space-y-48">
-    {projects.map((project, index) => <ProjectCard project={project} index={index} />)}
+    {featured.map((project, index) => (
+      <ProjectCard project={project} index={index} />
+    ))}
   </div>
+
+  {others.length > 0 && (
+    <div class="mt-32 lg:mt-48" data-project-grid-root>
+      <AnimatedSection>
+        <div class="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <h3 class="text-2xl font-semibold text-foreground">{texts.moreProjects}</h3>
+
+          <div role="group" aria-label={texts.filterAriaLabel} class="flex flex-wrap gap-2">
+            {filters.map((filter) => (
+              <button
+                type="button"
+                data-project-filter={filter.value}
+                aria-pressed={filter.value === 'all' ? 'true' : 'false'}
+                class="rounded-full border border-border/60 px-3.5 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground aria-pressed:border-primary/50 aria-pressed:bg-primary/10 aria-pressed:text-primary"
+              >
+                {filter.label}
+                <span class="ml-1 opacity-60">{filter.count}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </AnimatedSection>
+
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {others.map((project) => (
+          <ProjectTile project={project} />
+        ))}
+      </div>
+    </div>
+  )}
 </SectionContainer>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-project-grid-root]')
+
+  if (root) {
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-project-filter]'))
+    const tiles = Array.from(root.querySelectorAll<HTMLElement>('[data-project-tile]'))
+
+    root.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>(
+        '[data-project-filter]'
+      )
+      if (!button) return
+
+      const value = button.dataset.projectFilter
+      for (const other of buttons) {
+        other.setAttribute('aria-pressed', String(other === button))
+      }
+      for (const tile of tiles) {
+        tile.hidden = value !== 'all' && tile.dataset.category !== value
+      }
+    })
+  }
+</script>

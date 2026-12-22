@@ -1,0 +1,117 @@
+---
+import { Icon } from 'astro-icon/components'
+import ProjectLinks from '@/components/project-links.astro'
+import ProjectScreenshot from '@/components/project-screenshot.astro'
+import TechIcon from '@/components/tech-icon.astro'
+import { cn } from '@/lib/utils'
+import { sectionTexts } from '@/i18/sections'
+import type { Locales } from '@/types/locales'
+import type { Project, ProjectCategory, ProjectStatus } from '@/types/project'
+import { projectPath } from '@/lib/i18n'
+
+interface Props {
+  project: Project
+}
+
+const { project } = Astro.props
+const locale = Astro.currentLocale as Locales
+const texts = sectionTexts[locale].projectCard
+const content = project.locales[locale]
+
+const MAX_TECH = 6
+const visibleTech = project.technologies.slice(0, MAX_TECH)
+const hiddenTech = project.technologies.slice(MAX_TECH)
+
+const categoryIcons: Record<ProjectCategory, string> = {
+  'open-source': 'lucide:code-xml',
+  personal: 'lucide:flask-conical',
+  client: 'lucide:store',
+  institutional: 'lucide:landmark'
+}
+
+const statusStyles: Record<ProjectStatus, string> = {
+  live: 'text-primary border-primary/30 bg-primary/10',
+  'in-development': 'text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10',
+  offline: 'text-muted-foreground border-border bg-secondary/60'
+}
+---
+
+<article
+  data-project-tile
+  data-spotlight
+  data-category={project.category}
+  class="group relative flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card/70 backdrop-blur-sm transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-black/5"
+>
+  {/* Preview */}
+  <div
+    class="relative aspect-16/10 overflow-hidden border-b border-border/60 bg-secondary/40"
+    style={`view-transition-name: project-shot-${project.slug}`}
+  >
+    {project.screenshot ? (
+      <ProjectScreenshot
+        screenshot={project.screenshot}
+        alt={texts.screenshotAlt(content.title)}
+        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 380px"
+        class="size-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+      />
+    ) : (
+      <div
+        class="flex size-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_center,var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] text-muted-foreground"
+        aria-hidden="true"
+      >
+        <span class="flex size-14 items-center justify-center rounded-full border border-border bg-card">
+          <Icon name={categoryIcons[project.category]} class="size-6 text-primary" />
+        </span>
+        <span class="font-mono text-xs tracking-widest uppercase">{content.title}</span>
+      </div>
+    )}
+  </div>
+
+  <div class="flex flex-1 flex-col p-5">
+    <div class="mb-3 flex items-center justify-between gap-3">
+      <span class="font-mono text-[11px] tracking-widest uppercase text-primary">
+        {texts.categories[project.category]}
+        <span class="text-muted-foreground"> · {project.period}</span>
+      </span>
+      <span
+        class={cn(
+          'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium tracking-wide',
+          statusStyles[project.status]
+        )}
+      >
+        {texts.status[project.status]}
+      </span>
+    </div>
+
+    <h4
+      class="w-fit text-lg font-semibold text-foreground group-hover:text-primary transition-colors"
+      style={`view-transition-name: project-title-${project.slug}`}
+    >
+      {/* Stretched link: the whole card opens the project page; ProjectLinks sit above it */}
+      <a
+        href={projectPath(locale, project.slug)}
+        class="after:absolute after:inset-0 focus-visible:outline-none after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-ring"
+      >
+        {content.title}
+      </a>
+    </h4>
+    <p class="mb-3 text-xs font-mono text-muted-foreground">{content.role}</p>
+    <p class="mb-5 text-sm leading-relaxed text-muted-foreground">{content.description}</p>
+
+    <div class="mt-auto flex flex-wrap gap-1.5 pb-4">
+      {visibleTech.map((tech) => (
+        <TechIcon name={tech} size="sm" />
+      ))}
+      {hiddenTech.length > 0 && (
+        <span
+          class="inline-flex items-center rounded-md border border-border/50 bg-card px-2 py-1 font-mono text-[10px] text-muted-foreground"
+          title={hiddenTech.join(', ')}
+        >
+          +{hiddenTech.length}
+        </span>
+      )}
+    </div>
+
+    <ProjectLinks project={project} class="border-t border-border/60 pt-4" />
+  </div>
+</article>

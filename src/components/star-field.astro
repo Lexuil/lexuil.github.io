@@ -13,12 +13,28 @@
     blinkWindow: number
     blinkDepth: number
     layer: number
-    r: number
-    g: number
-    b: number
+    /** rgb() channels for dark and light themes, ready to interpolate into rgba() */
+    rgbDark: string
+    rgbLight: string
   }
 
   const lerp = (from: number, to: number, t: number) => from + (to - from) * t
+
+  // On a light sky the same hues are deepened so stars still read as color, not glare.
+  const LIGHT_TONE = 0.6
+  const LIGHT_OPACITY = 0.8
+
+  const isDarkTheme = () => document.documentElement.classList.contains('dark')
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+  interface ShootingStar {
+    x: number
+    y: number
+    vx: number
+    vy: number
+    life: number
+    maxLife: number
+  }
 
   const initStarField = () => {
     const canvas = document.querySelector<HTMLCanvasElement>('[data-star-field]')
@@ -30,6 +46,61 @@
     let stars: Star[] = []
     let time = 0
     let scrollY = window.scrollY
+    let dark = isDarkTheme()
+    let shooting: ShootingStar | null = null
+    // Frames until the next shooting star (the loop runs at ~60 fps)
+    let nextShootingStar = 240 + Math.random() * 360
+
+    const spawnShootingStar = () => {
+      const fromLeft = Math.random() < 0.5
+      const speed = 9 + Math.random() * 5
+      const angle = (Math.PI / 180) * (18 + Math.random() * 22)
+      shooting = {
+        x: fromLeft
+          ? Math.random() * window.innerWidth * 0.5
+          : window.innerWidth * (0.5 + Math.random() * 0.5),
+        y: Math.random() * window.innerHeight * 0.4,
+        vx: Math.cos(angle) * speed * (fromLeft ? 1 : -1),
+        vy: Math.sin(angle) * speed,
+        life: 0,
+        maxLife: 55 + Math.random() * 30
+      }
+    }
+
+    const drawShootingStar = () => {
+      if (!shooting) return
+      shooting.life += 1
+      shooting.x += shooting.vx
+      shooting.y += shooting.vy
+      const t = shooting.life / shooting.maxLife
+      if (t >= 1) {
+        shooting = null
+        return
+      }
+      // Fades in fast, out slowly; the tail is a line along the path
+      const alpha = Math.min(t * 6, 1) * (1 - t)
+      const tail = 14
+      const rgb = dark ? '220, 235, 255' : '60, 110, 130'
+      const gradient = ctx.createLinearGradient(
+        shooting.x,
+        shooting.y,
+        shooting.x - shooting.vx * tail,
+        shooting.y - shooting.vy * tail
+      )
+      gradient.addColorStop(0, `rgba(${rgb}, ${alpha})`)
+      gradient.addColorStop(1, `rgba(${rgb}, 0)`)
+      ctx.strokeStyle = gradient
+      ctx.lineWidth = 1.6
+      ctx.lineCap = 'round'
+      ctx.beginPath()
+      ctx.moveTo(shooting.x, shooting.y)
+      ctx.lineTo(shooting.x - shooting.vx * tail, shooting.y - shooting.vy * tail)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.arc(shooting.x, shooting.y, 1.6, 0, Math.PI * 2)
+      ctx.fillStyle = `rgba(${rgb}, ${alpha})`
+      ctx.fill()
+    }
 
     const resizeCanvas = () => {
       canvas.width = window.innerWidth * 2
@@ -81,9 +152,8 @@
           blinkWindow: Math.random() * 0.08 + 0.06,
           blinkDepth: Math.random() * 0.45 + 0.45,
           layer,
-          r,
-          g,
-          b
+          rgbDark: `${r}, ${g}, ${b}`,
+          rgbLight: [r, g, b].map((c) => Math.round(c * LIGHT_TONE)).join(', ')
         })
       }
     }
@@ -118,25 +188,43 @@
 
         const shimmer =
           0.96 + (Math.sin(time * star.twinkleSpeed * 0.25 + star.x * 0.02) + 1) * 0.5 * 0.04
-        const currentOpacity = star.opacity * visibility * shimmer
+        const currentOpacity = star.opacity * visibility * shimmer * (dark ? 1 : LIGHT_OPACITY)
+        const fill = `rgba(${dark ? star.rgbDark : star.rgbLight}, ${currentOpacity})`
 
         ctx.beginPath()
         ctx.arc(drawX, drawY, star.size, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(${star.r}, ${star.g}, ${star.b}, ${currentOpacity})`
+        ctx.fillStyle = fill
         ctx.fill()
 
         if (drawX < canvas.width / 2) {
           ctx.beginPath()
           ctx.arc(drawX + canvas.width, drawY, star.size, 0, Math.PI * 2)
-          ctx.fillStyle = `rgba(${star.r}, ${star.g}, ${star.b}, ${currentOpacity})`
+          ctx.fillStyle = fill
           ctx.fill()
         }
+      }
+
+      if (!reducedMotion.matches) {
+        nextShootingStar -= 1
+        if (nextShootingStar <= 0 && !shooting && !document.hidden) {
+          spawnShootingStar()
+          nextShootingStar = 420 + Math.random() * 600
+        }
+        drawShootingStar()
       }
     }
 
     const handleScroll = () => {
       scrollY = window.scrollY
     }
+
+    const themeObserver = new MutationObserver(() => {
+      dark = isDarkTheme()
+    })
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class']
+    })
 
     resizeCanvas()
     window.addEventListener('resize', resizeCanvas)
@@ -154,6 +242,7 @@
       window.removeEventListener('resize', resizeCanvas)
       window.removeEventListener('scroll', handleScroll)
       controls.stop()
+      themeObserver.disconnect()
     }
 
     window.addEventListener('pagehide', cleanup, { once: true })

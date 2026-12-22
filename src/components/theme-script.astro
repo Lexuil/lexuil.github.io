@@ -1,0 +1,39 @@
+---
+/**
+ * Applies the theme before first paint to avoid a flash of the wrong theme.
+ *
+ * - With no saved choice, the page follows the OS (`prefers-color-scheme`) and
+ *   keeps following it live if the system theme changes.
+ * - A saved choice in localStorage ('light' | 'dark') overrides the system.
+ *   The toggle clears it again when the choice matches the system, so the page
+ *   goes back to following the OS.
+ */
+---
+
+<script is:inline>
+  ;(() => {
+    const STORAGE_KEY = 'theme'
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+
+    const getStored = () => {
+      try {
+        const value = localStorage.getItem(STORAGE_KEY)
+        return value === 'light' || value === 'dark' ? value : null
+      } catch {
+        return null
+      }
+    }
+
+    const apply = () => {
+      const theme = getStored() ?? (media.matches ? 'dark' : 'light')
+      document.documentElement.classList.toggle('dark', theme === 'dark')
+      document.documentElement.dataset.theme = theme
+    }
+
+    apply()
+    media.addEventListener('change', apply)
+    window.addEventListener('storage', (event) => {
+      if (event.key === STORAGE_KEY) apply()
+    })
+  })()
+</script>

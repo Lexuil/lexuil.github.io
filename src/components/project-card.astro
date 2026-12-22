@@ -1,11 +1,14 @@
 ---
 import AnimatedSection from '@/components/animated-section.astro'
 import TechIconMinimal from '@/components/tech-icon-minimal.astro'
+import ProjectLinks from '@/components/project-links.astro'
+import ProjectScreenshot from '@/components/project-screenshot.astro'
 import { sectionTexts } from '@/i18/sections'
 import type { Project } from '@/types/project'
 import type { Locales } from '@/types/locales'
 import { Icon } from 'astro-icon/components'
 import { Image } from 'astro:assets'
+import { projectPath } from '@/lib/i18n'
 
 interface Props {
   project: Project
@@ -15,9 +18,10 @@ interface Props {
 const locale = Astro.currentLocale as Locales
 const { project, index } = Astro.props
 const texts = sectionTexts[locale].projectCard
+const content = project.locales[locale]
 
-const imageLoaded = true
 const isEven = index % 2 === 0
+const detailUrl = projectPath(locale, project.slug)
 ---
 
 <AnimatedSection delay={index * 150}>
@@ -26,9 +30,7 @@ const isEven = index % 2 === 0
     <div
       class={`absolute top-0 hidden lg:block ${isEven ? '-right-4 lg:-right-12' : '-left-4 lg:-left-12'}`}
     >
-      <span
-        class="font-mono text-6xl font-bold text-border/30 group-hover:text-primary/20 transition-colors duration-500"
-      >
+      <span class="font-mono text-6xl font-bold text-border/30 group-hover:text-primary/20 transition-colors duration-500">
         {String(index + 1).padStart(2, '0')}
       </span>
     </div>
@@ -41,35 +43,28 @@ const isEven = index % 2 === 0
         } lg:row-start-1`}
       >
         <a
-          href={project.liveUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={detailUrl}
+          aria-label={texts.viewDetails(content.title)}
           class="block relative overflow-hidden rounded-lg"
         >
           {/* Decorative frame */}
-          <div
-            class="absolute inset-0 border border-border/40 rounded-lg z-10 pointer-events-none group-hover:border-primary/30 transition-colors duration-500"
-          >
-          </div>
+          <div class="absolute inset-0 border border-border/40 rounded-lg z-10 pointer-events-none group-hover:border-primary/30 transition-colors duration-500"></div>
 
           {/* Screenshot container */}
-          <div class="relative bg-card/50 overflow-hidden rounded-lg">
+          <div
+            class="relative bg-card/50 overflow-hidden rounded-lg"
+            style={`view-transition-name: project-shot-${project.slug}`}
+          >
             {/* Desktop Screenshot */}
             <div class="hidden md:block aspect-16/10 relative">
-              {
-                project.screenshot && (
-                  <Image
-                    src={project.screenshot}
-                    alt={texts.screenshotAlt(project.locales[locale].title)}
-                    class={`object-cover object-top transition-all duration-700 size-full ${
-                      imageLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
-                    } group-hover:scale-[1.03]`}
-                    sizes="(max-width: 1024px) 100vw, 58vw"
-                    width="672"
-                    height="420"
-                  />
-                )
-              }
+              {project.screenshot && (
+                <ProjectScreenshot
+                  screenshot={project.screenshot}
+                  alt={texts.screenshotAlt(content.title)}
+                  class="object-cover object-top transition-transform duration-700 size-full group-hover:scale-[1.03]"
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                />
+              )}
               {/* Directional overlay gradient based on text position */}
               <div
                 class={`absolute inset-0 transition-opacity duration-500 ${
@@ -77,28 +72,21 @@ const isEven = index % 2 === 0
                     ? 'bg-linear-to-l from-background/90 via-background/50 to-transparent'
                     : 'bg-linear-to-r from-background/90 via-background/50 to-transparent'
                 }`}
-              >
-              </div>
+              ></div>
             </div>
 
             {/* Mobile Screenshot */}
             <div class="block md:hidden aspect-video relative">
-              {
-                project.screenshotMobile && (
-                  <Image
-                    src={project.screenshotMobile}
-                    alt={texts.mobileScreenshotAlt(project.locales[locale].title)}
-                    class="object-cover object-center"
-                    sizes="100vw"
-                    width="351"
-                    height="631"
-                  />
-                )
-              }
-              <div
-                class="absolute inset-0 bg-linear-to-t from-background/90 via-background/50 to-transparent"
-              >
-              </div>
+              {project.screenshot?.mobile && (
+                <Image
+                  src={project.screenshot.mobile}
+                  alt={texts.mobileScreenshotAlt(content.title)}
+                  class="object-cover object-top size-full"
+                  sizes="100vw"
+                  widths={[390, 780]}
+                />
+              )}
+              <div class="absolute inset-0 bg-linear-to-t from-background/90 via-background/50 to-transparent"></div>
             </div>
           </div>
 
@@ -107,14 +95,13 @@ const isEven = index % 2 === 0
             class={`absolute bottom-4 z-20 flex items-center gap-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 ${
               isEven ? 'left-4' : 'right-4'
             }`}
+            aria-hidden="true"
           >
-            <span
-              class="text-xs font-mono text-foreground/80 bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-full border border-border/50"
-            >
+            <span class="text-xs font-mono text-foreground/80 bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-full border border-border/50">
               {texts.viewProject}
             </span>
             <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-              <Icon name="lucide:arrow-up-right" class="size-4 text-primary-foreground" />
+              <Icon name="lucide:arrow-right" class="size-4 text-primary-foreground" />
             </div>
           </div>
         </a>
@@ -128,16 +115,21 @@ const isEven = index % 2 === 0
       >
         <div class={`${isEven ? 'lg:pl-8' : 'lg:pr-8'}`}>
           {/* Label */}
-          <span class="inline-block font-mono text-primary text-xs tracking-widest mb-3">
+          <span class="inline-block font-mono text-primary text-xs tracking-widest uppercase mb-3">
             {texts.featuredProject}
+            <span class="text-muted-foreground"> · {texts.categories[project.category]}</span>
           </span>
 
           {/* Title */}
           <h3
-            class="text-2xl lg:text-3xl font-semibold text-foreground mb-4 group-hover:text-primary transition-colors duration-300"
+            class={`w-fit text-2xl lg:text-3xl font-semibold text-foreground mb-2 group-hover:text-primary transition-colors duration-300 ${isEven ? '' : 'lg:ml-auto'}`}
+            style={`view-transition-name: project-title-${project.slug}`}
           >
-            {project.locales[locale].title}
+            <a href={detailUrl}>{content.title}</a>
           </h3>
+          <p class="text-xs font-mono text-muted-foreground mb-4">
+            {content.role} · {project.period}
+          </p>
 
           {/* Description Card */}
           <div
@@ -145,46 +137,28 @@ const isEven = index % 2 === 0
               isEven ? '' : 'lg:ml-auto'
             }`}
           >
-            <p class="text-sm text-muted-foreground leading-relaxed">
-              {project.locales[locale].description}
-            </p>
+            <p class="text-sm text-muted-foreground leading-relaxed">{content.description}</p>
           </div>
 
           {/* Technologies */}
           <div class={`flex flex-wrap gap-3 mb-6 ${isEven ? '' : 'lg:justify-end'}`}>
-            {project.technologies.map((tech) => <TechIconMinimal name={tech} />)}
+            {project.technologies.map((tech) => (
+              <TechIconMinimal name={tech} />
+            ))}
           </div>
 
           {/* Links */}
-          <div class={`flex items-center gap-5 ${isEven ? '' : 'lg:justify-end'}`}>
+          <div
+            class={`flex flex-wrap items-center gap-x-6 gap-y-3 ${isEven ? '' : 'lg:justify-end'}`}
+          >
             <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors group/link"
-              aria-label={texts.githubAriaLabel(project.locales[locale].title)}
+              href={detailUrl}
+              class="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
             >
-              <Icon name="lucide:github" class="size-5" />
-              <span
-                class="text-xs font-mono opacity-0 group-hover/link:opacity-100 transition-opacity"
-              >
-                {texts.code}
-              </span>
+              {texts.details}
+              <Icon name="lucide:arrow-right" class="size-3.5" aria-hidden="true" />
             </a>
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors group/link"
-              aria-label={texts.liveDemoAriaLabel(project.locales[locale].title)}
-            >
-              <Icon name="lucide:external-link" class="size-5" />
-              <span
-                class="text-xs font-mono opacity-0 group-hover/link:opacity-100 transition-opacity"
-              >
-                {texts.live}
-              </span>
-            </a>
+            <ProjectLinks project={project} />
           </div>
         </div>
       </div>

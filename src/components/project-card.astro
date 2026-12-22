@@ -55,8 +55,8 @@ const detailUrl = projectPath(locale, project.slug)
             class="relative bg-card/50 overflow-hidden rounded-lg"
             style={`view-transition-name: project-shot-${project.slug}`}
           >
-            {/* Desktop Screenshot */}
-            <div class="hidden md:block aspect-16/10 relative">
+            {/* Desktop screenshot, shown whole; the side gradient is only needed where the text overlaps it */}
+            <div class="aspect-16/10 relative">
               {project.screenshot && (
                 <ProjectScreenshot
                   screenshot={project.screenshot}
@@ -65,9 +65,8 @@ const detailUrl = projectPath(locale, project.slug)
                   sizes="(max-width: 1024px) 100vw, 58vw"
                 />
               )}
-              {/* Directional overlay gradient based on text position */}
               <div
-                class={`absolute inset-0 transition-opacity duration-500 ${
+                class={`absolute inset-0 hidden lg:block transition-opacity duration-500 ${
                   isEven
                     ? 'bg-linear-to-l from-background/90 via-background/50 to-transparent'
                     : 'bg-linear-to-r from-background/90 via-background/50 to-transparent'
@@ -75,19 +74,18 @@ const detailUrl = projectPath(locale, project.slug)
               ></div>
             </div>
 
-            {/* Mobile Screenshot */}
-            <div class="block md:hidden aspect-video relative">
-              {project.screenshot?.mobile && (
+            {/* Below lg, the mobile screenshot sits on top in a phone frame */}
+            {project.screenshot?.mobile && (
+              <div class="absolute right-3 bottom-3 w-[22%] max-w-36 overflow-hidden rounded-xl border-2 border-foreground/15 bg-background shadow-xl shadow-black/40 sm:right-5 sm:bottom-5 sm:rounded-2xl lg:hidden">
                 <Image
                   src={project.screenshot.mobile}
                   alt={texts.mobileScreenshotAlt(content.title)}
-                  class="object-cover object-top size-full"
-                  sizes="100vw"
-                  widths={[390, 780]}
+                  class="block aspect-390/844 w-full object-cover object-top"
+                  sizes="(max-width: 640px) 22vw, 144px"
+                  widths={[160, 320]}
                 />
-              )}
-              <div class="absolute inset-0 bg-linear-to-t from-background/90 via-background/50 to-transparent"></div>
-            </div>
+              </div>
+            )}
           </div>
 
           {/* Hover indicator - positioned based on image side */}
